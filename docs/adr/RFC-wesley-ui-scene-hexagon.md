@@ -1,23 +1,27 @@
 ---
 id: RFC-wesley-ui-scene-hexagon
-title: Wesley-UI Portable Scene Hexagon
-summary: One UI compiler, portable semantic scenes, independent product lowerers, explicit settings and scoped evidence.
+title: "WUI Bloomin' Onion: Portable Scene Hexagon"
+summary: "WUI compiles Buds into portable Scene IR; independent adapters Bloom them under settings; a Garden distributes semantic contracts."
 type: decision
 visibility: public
 status: draft
 stage: editors-edition
-revision: "0.2"
+revision: "0.2.1"
 created: 2026-12-10
 related:
   - flyingrobots/bijou#302
+  - ../../GLOSSARY.md
   - ADR-wesley-ui-compiler-boundary.md
   - ADR-wesley-ui-identity-and-expansion.md
   - ADR-wesley-ui-evidence-and-conformance.md
+  - ADR-wesley-ui-bud-garden.md
 ---
 
-# Wesley-UI Portable Scene Hexagon
+# WUI Bloomin' Onion: Portable Scene Hexagon
 
 **Compile once. Lower by contract. Preserve meaning.**
+
+**Build with Buds. Let them bloom.**
 
 ## Table of contents
 
@@ -38,17 +42,17 @@ related:
 
 ## Executive summary
 
-Wesley-UI owns compilation of GraphQL/UI SDL into portable Scene IR. Bijou, Geordi, Compound and Lumen retain their domain semantics and own the lowering of scenes to their respective targets. Bunny supplies graphics mathematics, not UI meaning. A scene describes what exists; settings select how it is realized; evidence establishes what a particular realization actually preserves and claims.
+**WUI** (`wesley-ui`, pronounced WOOIEEE) owns compilation of GraphQL/UI SDL into portable Scene IR. Bijou, Geordi, Compound and Lumen retain their domain semantics and own the Bloom of scenes to their respective targets. Bunny supplies graphics mathematics, not UI meaning. A Scene describes what exists; settings select how Buds bloom; evidence establishes what a particular Bloom actually preserves and claims. That recursive expansion pattern is the **Bloomin' Onion**: same core, different bloom.
 
-This is a delta on [DX-042][dx042], [DX-043][dx043], the landed [DX-044–046][dx044] proofs and [VISOR][visor]. It completes the intended compiler boundary without replacing `ui-scene-ir/1`, renaming every component a Block, or building a universal runtime. The first hill is Wesley reproducing the existing DOGFOOD proof chain, followed by an independently owned endpoint consuming the same canonical scene.
+This is a delta on [DX-042][dx042], [DX-043][dx043], the landed [DX-044–046][dx044] proofs and [VISOR][visor]. It completes the intended compiler boundary without replacing `ui-scene-ir/1`, renaming every product contract a Bijou Block, or building a universal runtime. The first hill is Wesley reproducing the existing DOGFOOD proof chain, followed by an independently owned endpoint consuming the same canonical scene.
 
 | Option | Consequence | Ruling |
 | --- | --- | --- |
-| A. Wesley-UI compile edge and independent adapters | Shared contract without shared application machinery | Accept |
+| A. WUI compile edge and independent adapters | Shared contract without shared application machinery | Accept |
 | B. Bijou-specific compiler as permanent authority | A local proof mechanism becomes a second SDL dialect | Reject |
 | C. One compiler, UI framework and renderer runtime | Every target inherits one product's architecture | Reject |
 
-Three companion ADRs record the accepting architectural rulings: [compiler boundary][adr1], [identity and expansion][adr2], and [evidence and conformance][adr3]. The exact package topology, wire schemas and fixture migration remain implementation work. These records are supplied for owner adoption, not as evidence of repository ratification or authority to execute migration.
+Four companion ADRs record the accepting architectural rulings: [compiler boundary][adr1], [identity and expansion][adr2], [evidence and conformance][adr3], and [Bud Garden distribution][adr4]. Canonical vocabulary lives in [`GLOSSARY.md`][glossary]. The exact package topology, wire schemas and fixture migration remain implementation work. These records are supplied for owner adoption, not as evidence of repository ratification or authority to execute migration.
 
 ## Motivation
 
@@ -80,25 +84,30 @@ Portability means a consumer can interpret a versioned artifact without inheriti
 
 ## Vocabulary
 
+Canonical definitions live in [`GLOSSARY.md`][glossary]. This table is the short in-RFC subset.
+
 | Term | Meaning |
 | --- | --- |
-| Brick | A compositional semantic unit, opaque or open relative to an observation boundary. |
-| Atom / Composite | Two ways of observing a Brick: as one unit or as an ordered composition of children. Neither is a permanent product superclass. |
-| Bijou Block | Bijou's existing product contract, including its data, command and lowering vocabulary (`bijou-block/1`). |
-| Scene IR | Versioned semantic artifact containing authored identities, structure, references and requirements; initially `ui-scene-ir/1`. |
-| Profile | Pinned schema, semantic laws, validation rules and capability claims for a particular contract. |
-| LoweringSettings | Explicit target, output mode, theme and policy for one lowering invocation. |
-| Eye / Ommatidium / Facet | Compound-owned aggregate, contribution/observation and presentation concepts; their exact mapping must follow Compound's existing implementation. |
-| Endpoint | A consumer that presents, inspects or renders a lowered artifact. |
-| Receipt | A scoped evidence record binding declared inputs, operation, claims and outcome; not self-validating proof of authority or correctness. |
+| WUI / `wesley-ui` | Portable UI compile edge (WOOIEEE). |
+| Bud | Everyday semantic compositional unit. |
+| Bloom | Target-specific realization of a Bud. |
+| Garden | Distributable catalog of versioned Buds. |
+| Bloomin' Onion | Recursive expansion architecture (affectionate). |
+| Hexagon | Ports-and-adapters dependency boundary. |
+| Atom / Composite | Relative observations of a Bud at a boundary. |
+| Bijou Block | Bijou product contract (`bijou-block/1`); may be a Bud without losing Bijou identity. |
+| Scene IR | Versioned semantic artifact; initially `ui-scene-ir/1`. |
+| LoweringSettings | Explicit `target`, `outputMode`, `theme` and `policy`. |
+| Eye / Ommatidium / Facet | Compound-owned concepts; mapping follows Compound's implementation. |
+| Receipt | Scoped evidence; not self-proving authority. |
 
-Brick is an algebraic term, not a proposed wire tag, base class or new product brand. A Bijou Block can be a Brick without ceasing to be a Bijou Block.
+Bud is everyday vocabulary, not a proposed wire tag or base class. Earlier drafts said Brick; prefer Bud. A Bijou Block can be a Bud without ceasing to be a Bijou Block.
 
 ## Architecture
 
 ```mermaid
 flowchart TB
-    W["wesley-ui: compilation"] --> K{{"Portable Scene IR contract"}}
+    W["WUI wesley-ui compilation"] --> K{{"Portable Scene IR contract"}}
     B["Bijou: UI and terminal"] --> K
     G["Geordi: visual endpoints"] --> K
     C["Compound: eye and facets"] --> K
@@ -112,32 +121,38 @@ flowchart TB
 
 *Figure 1. Hexagon ports. Arrows mean allowed dependencies, not data flow; dotted math edges are optional. The Lumen-to-Geordi edge preserves an existing runtime relationship. The contract is a logical boundary, not a seventh mandatory package.*
 
-Wesley-UI owns compilation mechanics, canonical artifact construction and common IR law. Products own the definitions and validation of their namespaced domain semantics. Such declarations and hooks are explicit, version-pinned compiler inputs, not implicit imports from product runtimes. A lowerer may consume the contract through generated DTOs or canonical bytes without linking Wesley or its parser. This authority covers the shared UI compile profile; it does not retire Geordi’s domain-specific graphics authoring path or other non-UI compilers.
+WUI owns compilation mechanics, canonical artifact construction and common IR law. Products own the definitions and validation of their namespaced domain semantics. Such declarations and hooks are explicit, version-pinned compiler inputs, not implicit imports from product runtimes. A lowerer may consume the contract through generated DTOs or canonical bytes without linking Wesley or its parser. This authority covers the shared UI compile profile; it does not retire Geordi’s domain-specific graphics authoring path or other non-UI compilers.
 
 Bunny provides reusable math and geometry; its existing Wesley-backed contract generation is compatible with this rule, but it must not depend on UI semantic profiles or product UI behavior. VISOR coordinates cross-repository evidence, not compilation, scene authority or rendering.
 
+Potential first-party Scene consumers include Reader, School, Think, git-cas, Graft, HQ and Dojo. They are prospective adopters of shared Buds, not a claim that any of them ships WUI today.
+
 ```mermaid
 flowchart LR
-    S["GraphQL / UI SDL"] --> W["wesley-ui"]
+    S["GraphQL / UI SDL"] --> W["WUI"]
     P["Product profile declarations"] --> W
     W --> A["Product artifact when applicable"]
     A --> I["Portable Scene IR"]
     W --> I
-    I --> B["Bijou lowerer"]
-    I --> G["Geordi lowerer"]
-    I --> C["Compound lowerer"]
-    I --> L["Lumen lowerer"]
+    I --> B["Bijou Bloom"]
+    I --> G["Geordi Bloom"]
+    I --> C["Compound Bloom"]
+    I --> L["Lumen Bloom"]
 ```
 
 *Figure 2. Compile fan-out. Arrows mean artifact flow; Bijou's compatibility path includes `bijou-block/1` before `ui-scene-ir/1`. Adapter support is a proposed boundary, not a claim of shipped capability.*
 
+### Bud Garden
+
+A **Garden** distributes versioned Buds as semantic contracts (schema, slots, actions, tokens, digests, target requirements, conformance fixtures)—not framework implementations. Resolution is offline and pinned for WUI compile; no runtime phone-home is required. A shadcn-style registry can be an *export adapter* for web developers without becoming the canonical store. See [ADR: Portable Bud Garden and Distribution][adr4].
+
 ## Data model
 
-### Brick algebra
+### Bud algebra (Bloomin' Onion)
 
 ```mermaid
 classDiagram
-    class Brick {
+    class Bud {
         authoredIdentity
         semanticContract
     }
@@ -145,7 +160,7 @@ classDiagram
         boundary
         settingsDigest
     }
-    class Representation {
+    class Bloom {
         representationIdentity
         originMapping
     }
@@ -155,15 +170,15 @@ classDiagram
     class Composite {
         orderedChildren
     }
-    Observation "0..*" --> "1" Brick : observes
-    Observation "0..1" --> "1" Representation : realizes
-    Representation <|-- Atom
-    Representation <|-- Composite
-    Composite "0..1" *-- "0..*" Representation : contains
-    Representation "0..*" --> "1..*" Brick : maps to origins
+    Observation "0..*" --> "1" Bud : observes
+    Observation "0..1" --> "1" Bloom : realizes
+    Bloom <|-- Atom
+    Bloom <|-- Composite
+    Composite "0..1" *-- "0..*" Bloom : contains
+    Bloom "0..*" --> "1..*" Bud : maps to origins
 ```
 
-*Figure 3. Relative atomicity. Atom and Composite classify representations at a boundary, not authored Brick types. The same Brick can have many observations.*
+*Figure 3. Relative atomicity in the Bloomin' Onion. Atom and Composite classify Blooms at a boundary, not authored Bud types. The same Bud can have many Blooms.*
 
 A Button may be a single leaf to its parent, a string to an agent, a subtree of visual primitives to a renderer, or an interactive native control to a host. A toolbar, window or workspace may likewise be treated as a single unit at a higher boundary. **Atomicity is relative. Authored identity is not.**
 
@@ -419,9 +434,13 @@ The Bijou archive is used because its original design Markdown paths were unavai
 [adr1]: ./ADR-wesley-ui-compiler-boundary.md
 [adr2]: ./ADR-wesley-ui-identity-and-expansion.md
 [adr3]: ./ADR-wesley-ui-evidence-and-conformance.md
+[adr4]: ./ADR-wesley-ui-bud-garden.md
+[glossary]: ../../GLOSSARY.md
 
 ## Colophon
 
-Editor's Edition, 2026-12-10. Edited from the owner's steered RFC and the earlier 0.1 review draft. Intended as a standalone Markdown sibling of `bijou-geordi-bunny.md`, accompanied by three accepting ADR drafts with provisional filenames rather than allocated repository numbers. No code, issue, PR, repository or migration has been created. Compound, the local companion notes and the exact local `MARKDOWN.md` conventions remain to reconcile. The accepting decisions are proposed for owner adoption; publication and implementation remain outside this document pass.
+Editor's Edition **0.2.1**, 2026-12-11. Vocabulary ratification: **WUI** / WOOIEEE, **Bud**, **Bloom**, **Garden**, and **Bloomin' Onion** are locked in [`GLOSSARY.md`][glossary]; this RFC keeps a short matching table and defers full definitions there. Earlier drafts used Brick; prefer Bud. Revision from the owner's steered RFC and the 0.1 / 0.2.0 review drafts. Accompanied by four accepting ADR drafts with provisional filenames rather than allocated repository numbers, including [Portable Bud Garden and Distribution][adr4]. No compiler, Garden service, issue, PR or migration is authorized by this document pass. Compound, the local companion notes and the exact local `MARKDOWN.md` conventions remain to reconcile. The accepting decisions are proposed for owner adoption; publication and implementation remain outside this document pass.
 
-**Validation:** The frontmatter, eight Mermaid figure types and captions, balanced fences, TOC anchors, reference definitions and companion ADR paths were checked. Full Mermaid render validation is pending because `mmdc` is absent and the available browser blocked local renderer loading. `wide-md` and Zed were unavailable, and the requested Mac destination is not mounted. No repository fixture or conformance gate was executed.
+One romanesco is enough: the Bloomin' Onion is the architecture nickname, not a CLI. Dig the garden.
+
+**Validation:** Frontmatter, Mermaid figures and captions, balanced fences, TOC anchors, reference definitions (including GLOSSARY and the fourth ADR) and companion ADR paths were checked. Full Mermaid render validation remains environment-dependent. No repository fixture or conformance gate was executed.

@@ -1,19 +1,33 @@
-# Wesley-UI
+# Wesley-UI (WUI)
 
-Wesley-UI is the proposed compile edge for portable UI scenes: GraphQL/UI SDL is normalized and validated under a Wesley profile into versioned Scene IR. Bijou, Geordi, Compound, and Lumen remain independent domain owners and lower that IR under explicit settings. Bunny supplies graphics mathematics, not UI meaning.
+**WUI** (`wesley-ui`, pronounced WOOIEEE) is the proposed compile edge for portable UI scenes: GraphQL/UI SDL is normalized and validated under a Wesley profile into versioned Scene IR. Bijou, Geordi, Compound, and Lumen remain independent domain owners and Bloom that IR under explicit settings. Bunny supplies graphics mathematics, not UI meaning.
 
 **Compile once. Lower by contract. Preserve meaning.**
 
+**Build with Buds. Let them bloom.**
+
+Canonical vocabulary lives in [`GLOSSARY.md`](GLOSSARY.md). Short form:
+
+| Term | Meaning |
+| --- | --- |
+| Bud | Everyday semantic compositional unit |
+| Bloom | Target-specific realization of a Bud |
+| Garden | Distributable catalog of versioned Buds |
+| Bloomin' Onion | Recursive expansion architecture (affectionate) |
+
+UI is a garden: a Bud declares what it is, not what it looks like when it blooms.
+
 ## Project status
 
-This repository currently holds architecture drafts only. No compiler package, migration, or release is claimed here. The working design is the editors-edition RFC and three companion ADRs under [`docs/adr/`](docs/adr/).
+This repository currently holds architecture drafts only. No compiler package, Garden service, migration, or release is claimed here. The working design is the editors-edition RFC (0.2.1) and four companion ADRs under [`docs/adr/`](docs/adr/).
 
 | Document | Ruling |
 | --- | --- |
-| [RFC: Portable Scene Hexagon](docs/adr/RFC-wesley-ui-scene-hexagon.md) | Shared compile edge, hexagon adapters, settings and evidence |
-| [ADR: Compiler boundary](docs/adr/ADR-wesley-ui-compiler-boundary.md) | Wesley owns compile; products own meaning and lowering |
+| [RFC: WUI Bloomin' Onion](docs/adr/RFC-wesley-ui-scene-hexagon.md) | Shared compile edge, hexagon adapters, Bud/Bloom/Garden, settings and evidence |
+| [ADR: Compiler boundary](docs/adr/ADR-wesley-ui-compiler-boundary.md) | WUI owns compile; products own meaning and Bloom |
 | [ADR: Identity and expansion](docs/adr/ADR-wesley-ui-identity-and-expansion.md) | Authored identity is stable; lowering does not mutate Scene IR |
 | [ADR: Evidence and conformance](docs/adr/ADR-wesley-ui-evidence-and-conformance.md) | Scoped receipts; fixture-gated migration |
+| [ADR: Portable Bud Garden](docs/adr/ADR-wesley-ui-bud-garden.md) | Offline, pinned semantic contracts; not a live registry in the compiler |
 
 Ratification and owner adoption are still pending. Existing Bijou `ui-scene-ir/1` and `bijou-block/1` proofs remain the first compatibility oracle.
 
@@ -22,7 +36,7 @@ Ratification and owner adoption are still pending. Existing Bijou `ui-scene-ir/1
 - A universal widget runtime, layout engine, or action dispatcher inside Wesley
 - Renaming Bijou Blocks, Compound eye concepts, or Profunctor page blocks
 - Pixel parity across unlike endpoints
-- Implementing the compiler in this pass
+- Implementing the compiler, Garden service, or shadcn export in this pass
 
 ## License
 
