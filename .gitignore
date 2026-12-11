@@ -1,0 +1,108 @@
+# ---------------------------------------------------------------------------
+# macOS
+# ---------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+__MACOSX/
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+.TemporaryItems
+.DocumentRevisions-V100
+.fseventsd
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+# Finder folder-icon files have a trailing carriage return.
+Icon[[:cntrl:]]
+
+# Files that may be created on a remote AFP share
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# ---------------------------------------------------------------------------
+# Editors and tooling
+# ---------------------------------------------------------------------------
+.obsidian/
+.graft/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.zed/
+*.swp
+*.swo
+*~
+.claude/
+.cursor/
+
+# ---------------------------------------------------------------------------
+# Rust
+# ---------------------------------------------------------------------------
+target/
+**/*.rs.bk
+*.pdb
+*.dSYM/
+*.profraw
+*.profdata
+rustc-ice-*.txt
+# Keep Cargo.lock, manifests, and toolchain pins trackable.
+
+# ---------------------------------------------------------------------------
+# Node / TypeScript — possible later bindings and doc tooling
+# ---------------------------------------------------------------------------
+node_modules/
+dist/
+.pnpm-store/
+.npm/
+.eslintcache
+.vite/
+.nyc_output/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------------------------------------------------------------------------
+# Python — fixtures and tooling that may appear later
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+
+# ---------------------------------------------------------------------------
+# Build output and scratch
+# ---------------------------------------------------------------------------
+/build/
+/out/
+/staging/
+*.log
+/tmp/
+.wesley-target-runs/
+*.sock
+
+# ---------------------------------------------------------------------------
+# Secrets — never committed
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
