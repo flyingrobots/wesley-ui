@@ -14,7 +14,7 @@ related:
 
 # WUI compile profile (F1)
 
-`npm run wui-compile` compiles each live frozen corpus GraphQL fixture to portable `ui-scene-ir/1` under the hybrid topology: declared profile data plus thin emitters. `npm run verify:corpus` re-reads the T1 freeze, compiles those live entries, checks the profile’s declared digests, and fails if a fixture file is missing.
+`npm run wui-compile -- --sdl PATH --source-name RELATIVE` compiles one GraphQL fixture to portable `ui-scene-ir/1` under the hybrid topology: declared profile data plus thin emitters. `npm run verify:corpus` walks each live `fixtures[]` entry in the T1 freeze, compiles them, checks the profile’s declared digests, and fails if a fixture file is missing.
 
 Bijou remains production authoring until F5 (flyingrobots/bijou#531). This profile does not paint, does not import Bijou product runtime packages, and does not claim Garden service or endpoint lowering.
 

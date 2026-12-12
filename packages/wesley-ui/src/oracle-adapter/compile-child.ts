@@ -24,13 +24,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function resolveCompileModule(bijouRoot: string): string {
-  const dist = join(bijouRoot, 'packages/bijou/dist/core/graphql-bijou-block.part02.js');
-  if (existsSync(dist)) {
-    return dist;
-  }
+  // Prefer pin source over gitignored dist (F-4): dist may diverge from T1.
   const src = join(bijouRoot, 'packages/bijou/src/core/graphql-bijou-block.part02.ts');
   if (existsSync(src)) {
     return src;
+  }
+  const dist = join(bijouRoot, 'packages/bijou/dist/core/graphql-bijou-block.part02.js');
+  if (existsSync(dist)) {
+    return dist;
   }
   writeResult({
     ok: false,

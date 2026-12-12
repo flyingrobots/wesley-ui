@@ -23,13 +23,29 @@ export function compileSdlViaOracle(
   const childTs = fileURLToPath(new URL('./compile-child.ts', import.meta.url));
   const childJs = fileURLToPath(new URL('./compile-child.js', import.meta.url));
   const child = existsSync(childTs) ? childTs : childJs;
-  const result = spawnSync(process.execPath, ['--import', 'tsx', child], {
-    input: JSON.stringify({ sdl, sourceName, bijouRoot }),
-    encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024,
-    cwd: findRepoRoot(),
-    env: process.env,
-  });
+  const registerLoader = fileURLToPath(new URL('./register-no-surface.mjs', import.meta.url));
+  if (!existsSync(registerLoader)) {
+    return {
+      ok: false,
+      code: 'oracle-adapter-failed',
+      message: `oracle-adapter register loader missing: ${registerLoader}`,
+    };
+  }
+  // tsx stays on so the Surface-free shim can load Bijou pin `.ts` sources.
+  const result = spawnSync(
+    process.execPath,
+    ['--import', 'tsx', '--import', registerLoader, child],
+    {
+      input: JSON.stringify({ sdl, sourceName, bijouRoot }),
+      encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024,
+      cwd: findRepoRoot(),
+      env: {
+        ...process.env,
+        WUI_ORACLE_BIJOU_ROOT: bijouRoot,
+      },
+    },
+  );
   const stdout = result.stdout.trim();
   const parsed = parseChildOutput(stdout);
   if (parsed !== undefined) {

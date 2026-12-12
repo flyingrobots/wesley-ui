@@ -6,7 +6,7 @@
     "packages/wesley-ui"
   ],
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && node packages/wesley-ui/scripts/copy-oracle-loaders.mjs",
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
     "wui-compile": "node --import tsx packages/wesley-ui/src/cli.ts",
