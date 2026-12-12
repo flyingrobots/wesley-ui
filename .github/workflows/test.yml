@@ -34,3 +34,7 @@ jobs:
         run: npm run verify:corpus
         env:
           BIJOU_ROOT: ${{ github.workspace }}/.oracle/bijou
+      - name: Dual-compile parity
+        run: npm run verify:parity
+        env:
+          BIJOU_ROOT: ${{ github.workspace }}/.oracle/bijou

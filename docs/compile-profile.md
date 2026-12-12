@@ -96,7 +96,7 @@ _Table 2. F1 artifacts. Runtime apps consume IR bytes; they do not link this com
 
 ## Temporary oracle adapter
 
-Wesley remains the sole SDL parser in the topology. F1 has no Wesley UI profile CLI yet, so `oracle-adapter` loads `compileGraphqlBijouBlock` from `BIJOU_ROOT` files (not from `@flyingrobots/bijou`). F2 (flyingrobots/wesley-ui#11) replaces that adapter. Thin emitters and hashes are already WUI-owned.
+Wesley remains the sole SDL parser in the topology. F1 has no Wesley UI profile CLI yet, so `oracle-adapter` loads `compileGraphqlBijouBlock` from `BIJOU_ROOT` files (not from `@flyingrobots/bijou`). F2 (flyingrobots/wesley-ui#11) adds dual-compile parity (`npm run verify:parity`; see [`dual-compile-parity.md`](./dual-compile-parity.md)): Bijou `lowerBijouBlockToUiScene` versus WUI `emitUiScene`. Full Wesley parse replacement remains deferred until a Wesley UI profile CLI is wired; thin emitters and hashes are already WUI-owned.
 
 ## What this does not claim
 

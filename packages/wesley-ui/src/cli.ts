@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { compileSdlFile } from './compile.js';
+import { verifyDualCompileParity } from './parity.js';
 import { resolveBijouRoot } from './paths.js';
 import { verifyFrozenCorpus } from './verify-corpus.js';
 
@@ -32,6 +33,7 @@ export function runCli(argv: readonly string[], io: CliIo = defaultIo): number {
         'wui.compile.result/1.0.0',
         'wui.compile.error/1.0.0',
         'wui.verify.corpus/1.0.0',
+        'wui.verify.parity/1.0.0',
       ],
     }));
     return 0;
@@ -55,8 +57,30 @@ export function runCli(argv: readonly string[], io: CliIo = defaultIo): number {
     }
     return verified.ok ? 0 : 1;
   }
+  if (args.verifyParity) {
+    if (bijouRoot === undefined) {
+      return writeError(io, args.human, 'missing-bijou-root', 'set --bijou-root or BIJOU_ROOT');
+    }
+    const parity = verifyDualCompileParity(bijouRoot);
+    const line = {
+      _schema: { id: 'wui.verify.parity', version: '1.0.0' },
+      ok: parity.ok,
+      checked: parity.checked,
+      message: parity.message,
+      oraclePath: parity.oraclePath,
+      wuiPath: parity.wuiPath,
+      pathEvidence: parity.pathEvidence,
+      comparisons: parity.comparisons,
+    };
+    if (args.human) {
+      io.writeOut(parity.message);
+    } else {
+      io.writeOut(JSON.stringify(line));
+    }
+    return parity.ok ? 0 : 1;
+  }
   if (args.sdl === undefined) {
-    return writeError(io, args.human, 'missing-file', 'pass --sdl PATH or --verify-corpus');
+    return writeError(io, args.human, 'missing-file', 'pass --sdl PATH, --verify-corpus, or --verify-parity');
   }
   if (bijouRoot === undefined) {
     return writeError(io, args.human, 'missing-bijou-root', 'set --bijou-root or BIJOU_ROOT');
@@ -119,6 +143,7 @@ function writeHelp(io: CliIo, human: boolean): void {
   if (human) {
     io.writeOut('wui-compile --sdl PATH [--out DIR] [--bijou-root PATH] [--source-name NAME]');
     io.writeOut('wui-compile --verify-corpus [--bijou-root PATH]');
+    io.writeOut('wui-compile --verify-parity [--bijou-root PATH]');
     return;
   }
   io.writeOut(JSON.stringify({
@@ -128,6 +153,7 @@ function writeHelp(io: CliIo, human: boolean): void {
     usage: [
       'wui-compile --sdl PATH [--out DIR] [--bijou-root PATH] [--source-name NAME] [--human]',
       'wui-compile --verify-corpus [--bijou-root PATH] [--human]',
+      'wui-compile --verify-parity [--bijou-root PATH] [--human]',
     ],
   }));
 }
@@ -137,6 +163,7 @@ interface ParsedArgs {
   readonly schema: boolean;
   readonly human: boolean;
   readonly verifyCorpus: boolean;
+  readonly verifyParity: boolean;
   readonly sdl: string | undefined;
   readonly out: string | undefined;
   readonly sourceName: string | undefined;
@@ -148,6 +175,7 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
   let schema = false;
   let human = false;
   let verifyCorpus = false;
+  let verifyParity = false;
   let sdl: string | undefined;
   let out: string | undefined;
   let sourceName: string | undefined;
@@ -170,6 +198,10 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
       verifyCorpus = true;
       continue;
     }
+    if (token === '--verify-parity') {
+      verifyParity = true;
+      continue;
+    }
     if (token === '--sdl') {
       sdl = argv[index + 1];
       index += 1;
@@ -190,7 +222,7 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
       index += 1;
     }
   }
-  return { help, schema, human, verifyCorpus, sdl, out, sourceName, bijouRoot };
+  return { help, schema, human, verifyCorpus, verifyParity, sdl, out, sourceName, bijouRoot };
 }
 
 const entry = process.argv[1];

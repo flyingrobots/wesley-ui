@@ -32,6 +32,9 @@ WUI (`wesley-ui`, pronounced WOOIEEE) is the proposed portable UI compile edge: 
   - `npm test` with `BIJOU_ROOT` set to a Bijou checkout at the T1 pin (or `.oracle/bijou`).
   - `npm run wui-compile -- --sdl "$BIJOU_ROOT/examples/docs/fixtures/graphql/navigation-list.graphql" --source-name examples/docs/fixtures/graphql/navigation-list.graphql`
   - `npm run verify:corpus` reads `docs/oracle/dx-044-046-fixture-corpus.json`, compiles each live `fixtures[]` entry, checks the profile’s declared digests (`sha256:` + 64 hex), and fails on a missing file.
-- The compiler package must not depend on `@flyingrobots/bijou` app/runtime packages. The temporary `oracle-adapter` loads compile-only `compileGraphqlBijouBlock` from `BIJOU_ROOT` files until F2 (flyingrobots/wesley-ui#11).
+- Dual-compile parity (F2, flyingrobots/wesley-ui#11):
+  - `npm run verify:parity` compares Bijou oracle digests to the WUI path on the frozen corpus; fails closed on mismatch (no fixture regeneration). How-to: [`docs/dual-compile-parity.md`](docs/dual-compile-parity.md).
+  - Comparator rules cite R1 [`docs/inventory/ui-scene-ir-1-and-bijou-block-1.md`](docs/inventory/ui-scene-ir-1-and-bijou-block-1.md) and T1 [`docs/oracle/dx-044-046-fixture-corpus.md`](docs/oracle/dx-044-046-fixture-corpus.md).
+- The compiler package must not depend on `@flyingrobots/bijou` app/runtime packages. The temporary `oracle-adapter` still loads compile-only `compileGraphqlBijouBlock` from `BIJOU_ROOT` for SDL → `bijou-block/1`; F2 adds a distinct WUI emit/hash path and oracle lower/hash path for parity. Wesley parse replacement awaits a Wesley UI profile CLI.
 - Refusal parity (F3, flyingrobots/wesley-ui#12): `npm test` includes `refusal-parity.test.ts` against [`docs/residuals-refusal-matrix.md`](docs/residuals-refusal-matrix.md). Fixture index: [`docs/oracle/refusal-fixture-index.md`](docs/oracle/refusal-fixture-index.md). Silent degrade without typed refusal fails the suite. Production Bijou path stays unchanged.
 - Bijou remains production authoring until F5. Do not claim Garden service or endpoint lowering.
