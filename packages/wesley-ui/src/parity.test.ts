@@ -45,6 +45,7 @@ describe('dual-compile parity gate (F2)', () => {
     expect(result.comparisons.length).toBe(result.checked);
     expect(result.pathEvidence.oracleCompileCalls).toBe(result.checked);
     expect(result.pathEvidence.wuiCompileCalls).toBe(result.checked);
+    expect(result.pathEvidence.emitSceneCalls).toBe(result.checked);
     for (const row of result.comparisons) {
       expect(row.oracle.path).toBe('bijou-oracle');
       expect(row.wui.path).toBe('wui');
@@ -63,6 +64,7 @@ describe('dual-compile parity gate (F2)', () => {
     expect(result.wuiPath).toBe('wui');
     expect(result.pathEvidence.oracleCompileCalls).toBeGreaterThan(0);
     expect(result.pathEvidence.wuiCompileCalls).toBe(result.pathEvidence.oracleCompileCalls);
+    expect(result.pathEvidence.emitSceneCalls).toBe(result.pathEvidence.wuiCompileCalls);
     for (const row of result.comparisons) {
       expect(row.oracle.lowerer).not.toBe(row.wui.emitter);
       expect(row.wui.hasher).toBe('wui.hashUiSceneValue');
@@ -149,7 +151,11 @@ describe('dual-compile parity gate (F2)', () => {
       _schema?: { id?: string };
       oraclePath?: string;
       wuiPath?: string;
-      pathEvidence?: { oracleCompileCalls?: number; wuiCompileCalls?: number };
+      pathEvidence?: {
+        oracleCompileCalls?: number;
+        wuiCompileCalls?: number;
+        emitSceneCalls?: number;
+      };
     };
     expect(payload.ok).toBe(true);
     expect(payload._schema?.id).toBe('wui.verify.parity');
@@ -157,6 +163,7 @@ describe('dual-compile parity gate (F2)', () => {
     expect(payload.wuiPath).toBe('wui');
     expect(payload.pathEvidence?.oracleCompileCalls).toBeGreaterThan(0);
     expect(payload.pathEvidence?.wuiCompileCalls).toBe(payload.pathEvidence?.oracleCompileCalls);
+    expect(payload.pathEvidence?.emitSceneCalls).toBe(payload.pathEvidence?.wuiCompileCalls);
   });
 
   it('refuses one-path WUI results that skip compileSdl / omit an emitted scene', () => {
@@ -211,6 +218,45 @@ describe('dual-compile parity gate (F2)', () => {
     });
     expect(result.ok).toBe(false);
     expect(result.message).toMatch(/wrap\/copy refused|not hashes of the emitted/i);
+  });
+
+  it('refuses WUI path that returns a scene without calling emitScene (Bijou-lowerer wrap)', () => {
+    const root = bijouRoot();
+    const result = verifyDualCompileParity(root, {
+      compileWui: (input, deps) => {
+        void deps; // ignore tracked emitScene — Moriarty wrap-bijou-lowerer-scene-skips-emituiscene
+        const oracle = compileSdlViaOracle(input.sdl, input.sourceName, input.bijouRoot);
+        if (!oracle.ok) {
+          return oracle;
+        }
+        // Rehash a non-emit scene (here: empty-ish stand-in) without invoking deps.emitScene.
+        const scene = {
+          irVersion: 'ui-scene-ir/1' as const,
+          id: 'wrap.bijou.lowerer',
+          rootNodeId: oracle.artifact.rootNodeId,
+          nodes: [],
+          actions: [],
+          bindings: [],
+        };
+        const sourceBody: Record<string, unknown> = { ...oracle.artifact };
+        delete sourceBody['sourceHash'];
+        const sourceHash = hashUiSceneValue(sourceBody);
+        const artifact = { ...oracle.artifact, sourceHash };
+        return {
+          ok: true as const,
+          artifact,
+          scene: scene as ReturnType<typeof emitUiScene>,
+          sourceHash,
+          artifactHash: hashUiSceneValue(artifact),
+          sceneHash: hashUiSceneValue(scene),
+          sdlSha256: '0000000000000000000000000000000000000000000000000000000000000000',
+          sourceName: input.sourceName,
+        };
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.message).toMatch(/skipped emitUiScene|Bijou-lowerer wrap refused/i);
+    expect(result.pathEvidence.emitSceneCalls).toBe(0);
   });
 
   it('compileSdl digests always rehash from the emitted scene', () => {

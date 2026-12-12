@@ -13,11 +13,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compileSdl, wuiDigestsMatchEmittedScene, type CompileSdlDeps } from './compile.js';
+import { emitUiScene } from './emit-scene.js';
 import { hashUiSceneValue, sha256FileBytesHex } from './hash.js';
 import { compileSdlViaOracle } from './oracle-adapter/index.js';
 import { findRepoRoot } from './paths.js';
 import { loadCompileProfile } from './profile.js';
-import type { DeclaredDigest } from './types.js';
+import type { BijouBlockArtifact, DeclaredDigest, UiSceneIr } from './types.js';
 
 export interface ParityPathDigests {
   readonly path: 'bijou-oracle' | 'wui';
@@ -39,6 +40,8 @@ export interface ParityComparison {
 export interface ParityPathEvidence {
   readonly oracleCompileCalls: number;
   readonly wuiCompileCalls: number;
+  /** Times the WUI `emitScene` dependency ran. Must equal `checked`; skipping emitUiScene fails closed. */
+  readonly emitSceneCalls: number;
 }
 
 export interface ParityResult {
@@ -131,13 +134,16 @@ export function verifyDualCompileParity(
   let checked = 0;
   let oracleCompileCalls = 0;
   let wuiCompileCalls = 0;
+  let emitSceneCalls = 0;
+  const evidence = (): ParityPathEvidence => ({
+    oracleCompileCalls,
+    wuiCompileCalls,
+    emitSceneCalls,
+  });
   for (const fixture of corpus.fixtures) {
     const declared = profile.declaredDigests.find((row) => row.path === fixture.path);
     if (declared === undefined) {
-      return failAt(checked, comparisons, `profile has no declared digest for ${fixture.path}`, {
-        oracleCompileCalls,
-        wuiCompileCalls,
-      });
+      return failAt(checked, comparisons, `profile has no declared digest for ${fixture.path}`, evidence());
     }
     const override = options.sdlOverrides?.[fixture.path];
     const sdlPath = join(bijouRoot, fixture.path);
@@ -148,10 +154,7 @@ export function verifyDualCompileParity(
       sdlBytes = new TextEncoder().encode(override);
     } else {
       if (!existsSync(sdlPath)) {
-        return failAt(checked, comparisons, `missing fixture file: ${sdlPath}`, {
-          oracleCompileCalls,
-          wuiCompileCalls,
-        });
+        return failAt(checked, comparisons, `missing fixture file: ${sdlPath}`, evidence());
       }
       sdlBytes = new Uint8Array(readFileSync(sdlPath));
       sdl = new TextDecoder('utf8').decode(sdlBytes);
@@ -161,22 +164,26 @@ export function verifyDualCompileParity(
           checked,
           comparisons,
           `SDL-byte digest mismatch for ${fixture.path}: got ${sdlSha256}`,
-          { oracleCompileCalls, wuiCompileCalls },
+          evidence(),
         );
       }
       if (sdlSha256 !== declared.sdlSha256) {
-        return failAt(checked, comparisons, `declared sdlSha256 mismatch for ${fixture.path}`, {
-          oracleCompileCalls,
-          wuiCompileCalls,
-        });
+        return failAt(checked, comparisons, `declared sdlSha256 mismatch for ${fixture.path}`, evidence());
       }
     }
     const sdlSha256 = sha256FileBytesHex(sdlBytes);
     oracleCompileCalls += 1;
     const oracle = compileOracle(sdl, declared.sourceName, bijouRoot);
     if (!oracle.ok) {
-      return failAt(checked, comparisons, oracle.message, { oracleCompileCalls, wuiCompileCalls });
+      return failAt(checked, comparisons, oracle.message, evidence());
     }
+    const emitBefore = emitSceneCalls;
+    const baseEmit: (artifact: BijouBlockArtifact) => UiSceneIr =
+      options.wuiCompileDeps?.emitScene ?? emitUiScene;
+    const trackedEmit = (artifact: BijouBlockArtifact): UiSceneIr => {
+      emitSceneCalls += 1;
+      return baseEmit(artifact);
+    };
     wuiCompileCalls += 1;
     const wui = compileWui(
       {
@@ -184,17 +191,28 @@ export function verifyDualCompileParity(
         sourceName: declared.sourceName,
         bijouRoot,
       },
-      options.wuiCompileDeps,
+      {
+        ...options.wuiCompileDeps,
+        emitScene: trackedEmit,
+      },
     );
     if (!wui.ok) {
-      return failAt(checked, comparisons, wui.message, { oracleCompileCalls, wuiCompileCalls });
+      return failAt(checked, comparisons, wui.message, evidence());
     }
     if (!('scene' in wui) || wui.scene === undefined) {
       return failAt(
         checked,
         comparisons,
         `WUI path returned no emitted scene for ${fixture.path}`,
-        { oracleCompileCalls, wuiCompileCalls },
+        evidence(),
+      );
+    }
+    if (emitSceneCalls !== emitBefore + 1) {
+      return failAt(
+        checked,
+        comparisons,
+        `WUI path skipped emitUiScene for ${fixture.path} (Bijou-lowerer wrap refused)`,
+        evidence(),
       );
     }
     if (!wuiDigestsMatchEmittedScene(wui, hashValue)) {
@@ -202,7 +220,7 @@ export function verifyDualCompileParity(
         checked,
         comparisons,
         `WUI digests are not hashes of the emitted scene/artifact for ${fixture.path} (wrap/copy refused)`,
-        { oracleCompileCalls, wuiCompileCalls },
+        evidence(),
       );
     }
     const wuiDigests: ParityPathDigests = {
@@ -221,7 +239,7 @@ export function verifyDualCompileParity(
       declared,
     });
     if (!compared.ok) {
-      return failAt(checked, comparisons, compared.message, { oracleCompileCalls, wuiCompileCalls });
+      return failAt(checked, comparisons, compared.message, evidence());
     }
     comparisons.push({
       path: fixture.path,
@@ -231,12 +249,16 @@ export function verifyDualCompileParity(
     });
     checked += 1;
   }
-  if (oracleCompileCalls !== checked || wuiCompileCalls !== checked) {
+  if (
+    oracleCompileCalls !== checked
+    || wuiCompileCalls !== checked
+    || emitSceneCalls !== checked
+  ) {
     return failAt(
       checked,
       comparisons,
-      `path evidence mismatch: oracleCompileCalls=${String(oracleCompileCalls)} wuiCompileCalls=${String(wuiCompileCalls)} checked=${String(checked)}`,
-      { oracleCompileCalls, wuiCompileCalls },
+      `path evidence mismatch: oracleCompileCalls=${String(oracleCompileCalls)} wuiCompileCalls=${String(wuiCompileCalls)} emitSceneCalls=${String(emitSceneCalls)} checked=${String(checked)}`,
+      evidence(),
     );
   }
   return {
@@ -246,7 +268,7 @@ export function verifyDualCompileParity(
     comparisons,
     oraclePath: 'bijou-oracle',
     wuiPath: 'wui',
-    pathEvidence: { oracleCompileCalls, wuiCompileCalls },
+    pathEvidence: evidence(),
   };
 }
 
@@ -258,7 +280,7 @@ function emptyFail(message: string): ParityResult {
     comparisons: [],
     oraclePath: 'bijou-oracle',
     wuiPath: 'wui',
-    pathEvidence: { oracleCompileCalls: 0, wuiCompileCalls: 0 },
+    pathEvidence: { oracleCompileCalls: 0, wuiCompileCalls: 0, emitSceneCalls: 0 },
   };
 }
 

@@ -61,7 +61,7 @@ False green via wrapping Bijou only is forbidden. Path-id strings alone are not 
 
 _Table 1. Distinct paths. Oracle uses Bijou’s lowerer; WUI uses `emitUiScene`._
 
-The gate requires a real WUI compile result with an emitted scene, refuses digests that do not rehash from that scene/artifact, and records `pathEvidence` (`oracleCompileCalls` / `wuiCompileCalls`) equal to the fixture count. A one-path copy of oracle digests under `wui` labels, or a wrap that reports oracle digests while `emitUiScene` diverges, fails closed. Receipt JSON names both path ids **and** that evidence.
+The gate requires a real WUI compile result with an emitted scene, refuses digests that do not rehash from that scene/artifact, and records `pathEvidence` (`oracleCompileCalls` / `wuiCompileCalls` / `emitSceneCalls`) equal to the fixture count. Path-id labels are not enough: a one-path copy of oracle digests, a wrap that steals oracle digests while `emitUiScene` diverges, or a WUI path that returns a Bijou-`lowerBijouBlockToUiScene` scene without calling `emitUiScene`, fails closed. Receipt JSON names both path ids **and** that evidence.
 
 SDL → `bijou-block/1` still uses the temporary `oracle-adapter` (Surface-free Bijou compile-only load). Topology still names Wesley as the sole SDL parser; full Wesley parse replacement is deferred because no Wesley UI profile CLI is wired yet. Parser retirement remains out of scope for this issue.
 
