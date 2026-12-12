@@ -10,7 +10,8 @@
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
     "wui-compile": "node --import tsx packages/wesley-ui/src/cli.ts",
-    "verify:corpus": "node --import tsx packages/wesley-ui/src/cli.ts --verify-corpus"
+    "verify:corpus": "node --import tsx packages/wesley-ui/src/cli.ts --verify-corpus",
+    "verify:parity": "node --import tsx packages/wesley-ui/src/cli.ts --verify-parity"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

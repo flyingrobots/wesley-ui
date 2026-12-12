@@ -36,9 +36,16 @@ describe('oracle-adapter child module graph', () => {
     );
     const stdout = result.stdout.trim();
     expect(result.status, result.stderr || stdout).toBe(0);
-    const parsed = JSON.parse(stdout) as { ok?: boolean; artifact?: { artifactVersion?: string } };
+    const parsed = JSON.parse(stdout) as {
+      ok?: boolean;
+      artifact?: { artifactVersion?: string };
+      digests?: { path?: string; lowerer?: string; sceneHash?: string };
+    };
     expect(parsed.ok).toBe(true);
     expect(parsed.artifact?.artifactVersion).toBe('bijou-block/1');
+    expect(parsed.digests?.path).toBe('bijou-oracle');
+    expect(parsed.digests?.lowerer).toBe('lowerBijouBlockToUiScene');
+    expect(parsed.digests?.sceneHash).toMatch(/^sha256:[0-9a-f]{64}$/u);
     // Refusal path: a direct import of Surface must fail under the same loader.
     const probe = `
       import { pathToFileURL } from 'node:url';

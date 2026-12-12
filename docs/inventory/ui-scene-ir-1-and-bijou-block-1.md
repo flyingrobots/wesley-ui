@@ -214,7 +214,7 @@ _Table 6. Immutable citation set for “must remain unchanged” rows above._
 | --- | --- | --- |
 | Compound Eye / ommatidium companion field map (Q6) | Local Compound hierarchy unverified; outside container flyingrobots/wesley-ui#15 | Full Compound contract |
 | Exact frozen byte corpus pins | Closed by flyingrobots/wesley-ui#9: [`docs/oracle/dx-044-046-fixture-corpus.md`](../oracle/dx-044-046-fixture-corpus.md) | Dual-compile harness (F2 / flyingrobots/wesley-ui#11) |
-| Whether dual-compile requires byte identity on `sourceHash` vs only on `sceneHash` / `artifactHash` after digest rename | Owned by flyingrobots/wesley-ui#11 comparator law + DL-038 reconciliation | F2 gate design |
+| Whether dual-compile requires byte identity on `sourceHash` vs only on `sceneHash` / `artifactHash` after digest rename | Closed for F2 by flyingrobots/wesley-ui#11: byte-equal on all three (`sourceHash`, `artifactHash`, `sceneHash`) under the inventory `sha256:` alphabet; see [`docs/dual-compile-parity.md`](../dual-compile-parity.md). Soft/versioned comparator deferred | DL-038 rename reconciliation remains separate |
 | Geordi packed-cell / browser receipt field parity vs Scene IR | Endpoint evidence, not IR digest membership | flyingrobots/wesley-ui#6 residuals matrix |
 | Whether `metadata` on `UiNode` has a closed schema in v1 | Contract allows `Record<string, unknown>`; oracle always-on keys listed in Table 3b, not a closed product schema | Inventing a metadata schema |
 | Line/column source maps in later profiles | First slice forbids them for hash stability; future profile may add with versioning | Changing v1 |

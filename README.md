@@ -39,6 +39,8 @@ Frozen DX-044–046 fixture corpus (T1): [`docs/oracle/dx-044-046-fixture-corpus
 
 WUI compile profile (F1): [`docs/compile-profile.md`](docs/compile-profile.md) (flyingrobots/wesley-ui#10). `npm run wui-compile` compiles live corpus fixtures; `npm run verify:corpus` checks the profile’s declared `sha256:` digests.
 
+Dual-compile parity (F2): [`docs/dual-compile-parity.md`](docs/dual-compile-parity.md) (flyingrobots/wesley-ui#11). `npm run verify:parity` compares Bijou oracle digests to the WUI path on the frozen corpus and fails closed on mismatch.
+
 ## Non-goals (today)
 
 - A universal widget runtime, layout engine, or action dispatcher inside Wesley

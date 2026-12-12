@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wui.verify.parity",
+  "title": "wui.verify.parity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_schema", "ok", "checked", "message", "oraclePath", "wuiPath"],
+  "properties": {
+    "_schema": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "const": "wui.verify.parity" },
+        "version": { "const": "1.0.0" }
+      }
+    },
+    "ok": { "type": "boolean" },
+    "checked": { "type": "integer", "minimum": 0 },
+    "message": { "type": "string" },
+    "oraclePath": { "const": "bijou-oracle" },
+    "wuiPath": { "const": "wui" },
+    "comparisons": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  }
+}

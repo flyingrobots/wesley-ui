@@ -1,7 +1,19 @@
 /**
- * Dual-compile parity stub (RED). GREEN implementation lands in the next commit.
- * flyingrobots/wesley-ui#11
+ * Dual-compile parity gate (F2 / flyingrobots/wesley-ui#11).
+ *
+ * Compares Bijou oracle digests (lowerBijouBlockToUiScene + bijou.hashUiSceneValue)
+ * to the WUI path (emitUiScene + wui.hashUiSceneValue) on the T1 frozen corpus.
+ * Comparator alphabet and field list come from R1 inventory; input pin from T1.
+ * Mismatch fails closed; this module never regenerates fixtures or goldens.
  */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { compileSdl } from './compile.js';
+import { sha256FileBytesHex } from './hash.js';
+import { compileSdlViaOracle } from './oracle-adapter/index.js';
+import { findRepoRoot } from './paths.js';
+import { loadCompileProfile } from './profile.js';
+import type { DeclaredDigest } from './types.js';
 
 export interface ParityPathDigests {
   readonly path: 'bijou-oracle' | 'wui';
@@ -33,34 +45,196 @@ export interface ParityOptions {
   readonly sdlOverrides?: Readonly<Record<string, string>>;
 }
 
-export function compareParityDigests(_input: {
+export function compareParityDigests(input: {
   readonly path: string;
   readonly sdlSha256: string;
   readonly oracle: ParityPathDigests;
   readonly wui: ParityPathDigests;
-  readonly declared: {
-    readonly sourceHash: string;
-    readonly artifactHash: string;
-    readonly sceneHash: string;
-    readonly sdlSha256: string;
-  };
+  readonly declared: Pick<DeclaredDigest, 'sourceHash' | 'artifactHash' | 'sceneHash' | 'sdlSha256'>;
 }): { readonly ok: boolean; readonly message: string } {
-  return {
-    ok: true,
-    message: 'RED stub: compareParityDigests always passes (must fail on mismatch)',
-  };
+  if (input.oracle.path !== 'bijou-oracle' || input.wui.path !== 'wui') {
+    return {
+      ok: false,
+      message: `parity paths must be bijou-oracle and wui for ${input.path}`,
+    };
+  }
+  if (input.oracle.lowerer !== 'lowerBijouBlockToUiScene' || input.wui.emitter !== 'emitUiScene') {
+    return {
+      ok: false,
+      message: `parity must invoke distinct lowerer/emitter for ${input.path}`,
+    };
+  }
+  if (input.oracle.hasher !== 'bijou.hashUiSceneValue' || input.wui.hasher !== 'wui.hashUiSceneValue') {
+    return {
+      ok: false,
+      message: `parity must invoke distinct hashers for ${input.path}`,
+    };
+  }
+  const pairs: readonly (readonly [string, string, string])[] = [
+    ['sourceHash', input.oracle.sourceHash, input.wui.sourceHash],
+    ['artifactHash', input.oracle.artifactHash, input.wui.artifactHash],
+    ['sceneHash', input.oracle.sceneHash, input.wui.sceneHash],
+  ];
+  for (const [name, oracleValue, wuiValue] of pairs) {
+    if (oracleValue !== wuiValue) {
+      return {
+        ok: false,
+        message: `digest mismatch for ${input.path}: ${name} oracle=${oracleValue} wui=${wuiValue}`,
+      };
+    }
+  }
+  if (
+    input.oracle.sourceHash !== input.declared.sourceHash
+    || input.oracle.artifactHash !== input.declared.artifactHash
+    || input.oracle.sceneHash !== input.declared.sceneHash
+  ) {
+    return {
+      ok: false,
+      message: `digest mismatch for ${input.path}: oracle digests disagree with profile declared digests (sceneHash ${input.oracle.sceneHash})`,
+    };
+  }
+  return { ok: true, message: `parity ok for ${input.path}` };
 }
 
 export function verifyDualCompileParity(
-  _bijouRoot: string,
-  _options: ParityOptions = {},
+  bijouRoot: string,
+  options: ParityOptions = {},
 ): ParityResult {
+  const repoRoot = findRepoRoot();
+  const corpusPath = join(repoRoot, 'docs/oracle/dx-044-046-fixture-corpus.json');
+  if (!existsSync(corpusPath)) {
+    return emptyFail(`missing corpus manifest: ${corpusPath}`);
+  }
+  if (!existsSync(bijouRoot)) {
+    return emptyFail(`missing BIJOU_ROOT: ${bijouRoot}`);
+  }
+  const corpus = parseCorpus(JSON.parse(readFileSync(corpusPath, 'utf8')));
+  const profile = loadCompileProfile(repoRoot);
+  const comparisons: ParityComparison[] = [];
+  let checked = 0;
+  for (const fixture of corpus.fixtures) {
+    const declared = profile.declaredDigests.find((row) => row.path === fixture.path);
+    if (declared === undefined) {
+      return failAt(checked, comparisons, `profile has no declared digest for ${fixture.path}`);
+    }
+    const override = options.sdlOverrides?.[fixture.path];
+    const sdlPath = join(bijouRoot, fixture.path);
+    let sdl: string;
+    let sdlBytes: Uint8Array;
+    if (override !== undefined) {
+      sdl = override;
+      sdlBytes = new TextEncoder().encode(override);
+    } else {
+      if (!existsSync(sdlPath)) {
+        return failAt(checked, comparisons, `missing fixture file: ${sdlPath}`);
+      }
+      sdlBytes = new Uint8Array(readFileSync(sdlPath));
+      sdl = new TextDecoder('utf8').decode(sdlBytes);
+      const sdlSha256 = sha256FileBytesHex(sdlBytes);
+      if (sdlSha256 !== fixture.sha256) {
+        return failAt(
+          checked,
+          comparisons,
+          `SDL-byte digest mismatch for ${fixture.path}: got ${sdlSha256}`,
+        );
+      }
+      if (sdlSha256 !== declared.sdlSha256) {
+        return failAt(checked, comparisons, `declared sdlSha256 mismatch for ${fixture.path}`);
+      }
+    }
+    const sdlSha256 = sha256FileBytesHex(sdlBytes);
+    const oracle = compileSdlViaOracle(sdl, declared.sourceName, bijouRoot);
+    if (!oracle.ok) {
+      return failAt(checked, comparisons, oracle.message);
+    }
+    const wui = compileSdl({
+      sdl,
+      sourceName: declared.sourceName,
+      bijouRoot,
+    });
+    if (!wui.ok) {
+      return failAt(checked, comparisons, wui.message);
+    }
+    const wuiDigests: ParityPathDigests = {
+      path: 'wui',
+      emitter: 'emitUiScene',
+      hasher: 'wui.hashUiSceneValue',
+      sourceHash: wui.sourceHash,
+      artifactHash: wui.artifactHash,
+      sceneHash: wui.sceneHash,
+    };
+    const compared = compareParityDigests({
+      path: fixture.path,
+      sdlSha256,
+      oracle: oracle.digests,
+      wui: wuiDigests,
+      declared,
+    });
+    if (!compared.ok) {
+      return failAt(checked, comparisons, compared.message);
+    }
+    comparisons.push({
+      path: fixture.path,
+      sdlSha256,
+      oracle: oracle.digests,
+      wui: wuiDigests,
+    });
+    checked += 1;
+  }
+  return {
+    ok: true,
+    checked,
+    message: `parity verified ${String(checked)} live fixture(s) (bijou-oracle vs wui)`,
+    comparisons,
+    oraclePath: 'bijou-oracle',
+    wuiPath: 'wui',
+  };
+}
+
+function emptyFail(message: string): ParityResult {
   return {
     ok: false,
     checked: 0,
-    message: 'RED stub: dual-compile parity not implemented',
+    message,
     comparisons: [],
     oraclePath: 'bijou-oracle',
     wuiPath: 'wui',
+  };
+}
+
+function failAt(
+  checked: number,
+  comparisons: readonly ParityComparison[],
+  message: string,
+): ParityResult {
+  return {
+    ok: false,
+    checked,
+    message,
+    comparisons,
+    oraclePath: 'bijou-oracle',
+    wuiPath: 'wui',
+  };
+}
+
+function parseCorpus(raw: unknown): { fixtures: readonly { path: string; sha256: string }[] } {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('corpus manifest is not an object');
+  }
+  const fixtures = (raw as Record<string, unknown>)['fixtures'];
+  if (!Array.isArray(fixtures)) {
+    throw new Error('corpus manifest missing fixtures[]');
+  }
+  return {
+    fixtures: fixtures.map((row, index) => {
+      if (row === null || typeof row !== 'object' || Array.isArray(row)) {
+        throw new Error(`corpus fixtures[${String(index)}] is not an object`);
+      }
+      const record = row as Record<string, unknown>;
+      if (typeof record['path'] !== 'string' || typeof record['sha256'] !== 'string') {
+        throw new Error(`corpus fixtures[${String(index)}] needs path and sha256`);
+      }
+      return { path: record['path'], sha256: record['sha256'] };
+    }),
   };
 }

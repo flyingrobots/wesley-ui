@@ -21,7 +21,7 @@
     "temporary": true,
     "module": "oracle-adapter",
     "replacedBy": "flyingrobots/wesley-ui#11",
-    "uses": "Bijou compileGraphqlBijouBlock from BIJOU_ROOT source or dist (compile-only). F2 replaces this with Wesley parse.",
+    "uses": "Bijou compileGraphqlBijouBlock from BIJOU_ROOT source or dist (compile-only). F2 adds dual-compile parity (oracle lower vs WUI emit); Wesley parse replacement deferred until a Wesley UI profile CLI exists.",
     "doesNotImport": [
       "@flyingrobots/bijou",
       "@flyingrobots/bijou-tui",
@@ -29,7 +29,7 @@
       "@flyingrobots/bijou-node",
       "@flyingrobots/bijou-terminal-host"
     ],
-    "note": "Bijou remains production authoring until F5 / flyingrobots/bijou#531. WUI does not paint."
+    "note": "Bijou remains production authoring until F5 / flyingrobots/bijou#531. WUI does not paint. Parity gate: npm run verify:parity."
   },
   "settingsDefaults": {
     "target": "bijou-terminal",

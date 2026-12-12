@@ -4,8 +4,21 @@ import { fileURLToPath } from 'node:url';
 import { findRepoRoot } from '../paths.js';
 import type { BijouBlockArtifact, CompileFailure } from '../types.js';
 
+export interface OraclePathDigests {
+  readonly path: 'bijou-oracle';
+  readonly lowerer: 'lowerBijouBlockToUiScene';
+  readonly hasher: 'bijou.hashUiSceneValue';
+  readonly sourceHash: string;
+  readonly artifactHash: string;
+  readonly sceneHash: string;
+}
+
 export type OracleCompileResult =
-  | { readonly ok: true; readonly artifact: BijouBlockArtifact }
+  | {
+    readonly ok: true;
+    readonly artifact: BijouBlockArtifact;
+    readonly digests: OraclePathDigests;
+  }
   | CompileFailure;
 
 export function compileSdlViaOracle(
@@ -73,8 +86,8 @@ function parseChildOutput(stdout: string): OracleCompileResult | undefined {
     return undefined;
   }
   const record = raw as Record<string, unknown>;
-  if (record['ok'] === true && isArtifact(record['artifact'])) {
-    return { ok: true, artifact: record['artifact'] };
+  if (record['ok'] === true && isArtifact(record['artifact']) && isOracleDigests(record['digests'])) {
+    return { ok: true, artifact: record['artifact'], digests: record['digests'] };
   }
   if (record['ok'] === false && typeof record['code'] === 'string' && typeof record['message'] === 'string') {
     const code = record['code'];
@@ -90,6 +103,19 @@ function parseChildOutput(stdout: string): OracleCompileResult | undefined {
     }
   }
   return undefined;
+}
+
+function isOracleDigests(value: unknown): value is OraclePathDigests {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  return record['path'] === 'bijou-oracle'
+    && record['lowerer'] === 'lowerBijouBlockToUiScene'
+    && record['hasher'] === 'bijou.hashUiSceneValue'
+    && typeof record['sourceHash'] === 'string'
+    && typeof record['artifactHash'] === 'string'
+    && typeof record['sceneHash'] === 'string';
 }
 
 function isArtifact(value: unknown): value is BijouBlockArtifact {
