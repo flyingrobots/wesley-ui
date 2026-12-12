@@ -1,0 +1,29 @@
+--- a/packages/wesley-ui/src/refusal/bloom-preflight.ts
++++ b/packages/wesley-ui/src/refusal/bloom-preflight.ts
+@@ -166,22 +166,10 @@
+   authoredNodeIds: readonly string[],
+   bloomedNodeIds: readonly string[],
+ ): RefusalResult {
+-  const bloomed = new Set(bloomedNodeIds);
+-  const missing = authoredNodeIds.filter((id) => !bloomed.has(id));
+-  if (missing.length === 0) {
+-    return { outcome: 'Admit', ok: true };
+-  }
+-  const first = missing[0];
+-  if (first === undefined) {
+-    return { outcome: 'Admit', ok: true };
+-  }
+-  return refuse([
+-    {
+-      code: 'origin-coverage-failure',
+-      message: `Bloom dropped authored identities: ${missing.join(', ')}`,
+-      id: first,
+-    },
+-  ]);
++  void authoredNodeIds;
++  void bloomedNodeIds;
++  // MUTANT: silent degrade — admit even when authored identities are dropped
++  return { outcome: 'Admit', ok: true };
+ }
+ 
+ export function evaluateOptionalTokenColor(

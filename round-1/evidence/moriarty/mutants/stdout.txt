@@ -1,0 +1,16 @@
+
+> test
+> vitest run packages/wesley-ui/src/refusal-parity.test.ts
+
+
+ RUN  v4.1.12 ~/.grok/baker-street-cases/wesley-ui-pr-28-r1-2026-12-12/evidence/moriarty/mutants/out-silent-degrade-v2/scratch
+
+ ❯ packages/wesley-ui/src/refusal-parity.test.ts (18 tests | 2 failed) 123ms
+       × refuses when bloomed nodes drop authored identities 2ms
+       × fails closed when required facts would be dropped without typed refusal 0ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+   Start at  23:16:17
+   Duration  229ms (transform 27ms, setup 0ms, import 36ms, tests 123ms, environment 0ms)
+

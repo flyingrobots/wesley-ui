@@ -1,0 +1,10 @@
+{
+  "name": "silent-degrade-admits",
+  "base_head": "b5d0af3ae28d242a41d21f010d11e5b341b4ab72",
+  "patch": {
+    "path": "silent-degrade-admits.patch",
+    "sha256": "6b3f3a6b6b40680b2076e66d9d1938ce46ffec85d6812d6991c2e2d3cfbd0a1e"
+  },
+  "command": ["bash", "-lc", "ln -s ~/git/wesley-ui-12/node_modules node_modules && ln -s ~/git/wesley-ui-12/node_modules/.bin .bin 2>/dev/null; export PATH=\"~/git/wesley-ui-12/node_modules/.bin:$PATH\"; export BIJOU_ROOT=~/git/bijou; npm test -- packages/wesley-ui/src/refusal-parity.test.ts"],
+  "expected_red": "Silent degrade without typed refusal must fail the suite (origin-coverage-failure / silent-degrade-guard)"
+}

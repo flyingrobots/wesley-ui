@@ -1,0 +1,35 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/wesley-ui/src/refusal-parity.test.ts > F3 refusal parity (D7 matrix) > Origin coverage failure > refuses when bloomed nodes drop authored identities
+AssertionError: expected 'Admit' to be 'Refuse' // Object.is equality
+
+Expected: "Refuse"
+Received: "Admit"
+
+ ❯ packages/wesley-ui/src/refusal-parity.test.ts:306:30
+    304|     it('refuses when bloomed nodes drop authored identities', () => {
+    305|       const result = evaluateOriginCoverage(['root', 'title', 'item'],…
+    306|       expect(result.outcome).toBe('Refuse');
+       |                              ^
+    307|       if (result.outcome !== 'Refuse') {
+    308|         return;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/wesley-ui/src/refusal-parity.test.ts > F3 refusal parity (D7 matrix) > Silent degrade guard > fails closed when required facts would be dropped without typed refusal
+AssertionError: expected 'Admit' to be 'Refuse' // Object.is equality
+
+Expected: "Refuse"
+Received: "Admit"
+
+ ❯ packages/wesley-ui/src/refusal-parity.test.ts:376:30
+    374|         bloomedNodeIds: ['root'],
+    375|       });
+    376|       expect(result.outcome).toBe('Refuse');
+       |                              ^
+    377|       if (result.outcome !== 'Refuse') {
+    378|         return;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
