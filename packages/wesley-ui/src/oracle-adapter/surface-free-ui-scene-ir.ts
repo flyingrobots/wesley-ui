@@ -7,10 +7,11 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const bijouRoot = process.env['WUI_ORACLE_BIJOU_ROOT'];
-if (bijouRoot === undefined || bijouRoot.length === 0) {
+const bijouRootEnv = process.env['WUI_ORACLE_BIJOU_ROOT'];
+if (bijouRootEnv === undefined || bijouRootEnv.length === 0) {
   throw new Error('WUI_ORACLE_BIJOU_ROOT must be set before loading surface-free-ui-scene-ir');
 }
+const bijouRoot: string = bijouRootEnv;
 
 function coreUrl(fileBase: string): string {
   const src = join(bijouRoot, 'packages/bijou/src/core', `${fileBase}.ts`);
