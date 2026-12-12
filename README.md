@@ -31,6 +31,8 @@ This repository currently holds architecture drafts only. No compiler package, G
 
 Ratification and owner adoption are still pending. Existing Bijou `ui-scene-ir/1` and `bijou-block/1` proofs remain the first compatibility oracle.
 
+Field-level digest inventory for dual-compile parity (Q3): [`docs/inventory/ui-scene-ir-1-and-bijou-block-1.md`](docs/inventory/ui-scene-ir-1-and-bijou-block-1.md) (flyingrobots/wesley-ui#7).
+
 ## Non-goals (today)
 
 - A universal widget runtime, layout engine, or action dispatcher inside Wesley
