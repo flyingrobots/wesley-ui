@@ -33,6 +33,8 @@ Owner adoption recorded for flyingrobots/wesley-ui#1. Existing Bijou `ui-scene-i
 
 Field-level digest inventory for dual-compile parity (Q3): [`docs/inventory/ui-scene-ir-1-and-bijou-block-1.md`](docs/inventory/ui-scene-ir-1-and-bijou-block-1.md) (flyingrobots/wesley-ui#7).
 
+LoweringSettings encoding and derived occurrence ID schemas (Q4): [`docs/decisions/2026-12-12-lowering-settings-ids.md`](docs/decisions/2026-12-12-lowering-settings-ids.md) (flyingrobots/wesley-ui#8).
+
 ## Non-goals (today)
 
 - A universal widget runtime, layout engine, or action dispatcher inside Wesley
