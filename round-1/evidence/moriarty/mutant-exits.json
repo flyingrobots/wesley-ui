@@ -1,0 +1,62 @@
+{
+  "control-unmutated": {
+    "parity_tests_exit": 0,
+    "corpus_tests_exit": 0,
+    "verify_parity_exit": 0,
+    "corpus_unchanged": null
+  },
+  "wrap-oracle-digests-with-wui-labels": {
+    "parity_tests_exit": 0,
+    "corpus_tests_exit": 0,
+    "verify_parity_exit": 0,
+    "corpus_unchanged": null
+  },
+  "one-path-copy-oracle-to-wui-labels": {
+    "parity_tests_exit": 0,
+    "corpus_tests_exit": 0,
+    "verify_parity_exit": 0,
+    "corpus_unchanged": null
+  },
+  "compileSdl-wraps-oracle-skips-emit": {
+    "parity_tests_exit": 0,
+    "corpus_tests_exit": 0,
+    "verify_parity_exit": 0,
+    "corpus_unchanged": null
+  },
+  "compileSdl-copies-oracle-no-emit": {
+    "parity_tests_exit": 0,
+    "corpus_tests_exit": 1,
+    "verify_parity_exit": 0,
+    "corpus_unchanged": null
+  },
+  "break-emit-scene-extra-metadata": {
+    "parity_tests_exit": 1,
+    "corpus_tests_exit": 1,
+    "verify_parity_exit": 1,
+    "corpus_unchanged": null
+  },
+  "break-wui-hash-constant": {
+    "parity_tests_exit": 1,
+    "corpus_tests_exit": 1,
+    "verify_parity_exit": 1,
+    "corpus_unchanged": null
+  },
+  "oracle-skips-lower-hashes-artifact-as-scene": {
+    "parity_tests_exit": 1,
+    "corpus_tests_exit": 0,
+    "verify_parity_exit": 1,
+    "corpus_unchanged": null
+  },
+  "mismatch-declared-sceneHash": {
+    "parity_tests_exit": 1,
+    "corpus_tests_exit": null,
+    "verify_parity_exit": 1,
+    "corpus_unchanged": true
+  },
+  "mismatch-declared-artifactHash": {
+    "parity_tests_exit": null,
+    "corpus_tests_exit": null,
+    "verify_parity_exit": 1,
+    "corpus_unchanged": true
+  }
+}
