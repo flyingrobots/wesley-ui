@@ -1,0 +1,95 @@
+{
+  "schema": "wesley-ui.dx-044-046-fixture-corpus",
+  "version": "1.0.0",
+  "title": "DX-044–046 fixture corpus freeze (T1)",
+  "issue": "flyingrobots/wesley-ui#9",
+  "inventory": "docs/inventory/ui-scene-ir-1-and-bijou-block-1.md",
+  "frozen": "2026-12-11",
+  "digest": {
+    "algorithm": "SHA-256",
+    "encoding": "unprefixed-64-lowercase-hex",
+    "input": "exact file bytes",
+    "purpose": "SDL-byte pin for T1",
+    "note": "This freeze hashes fixture file bytes. It is not VISOR hashUiSceneValue(sourceText) (canonical JSON of the string) and not bijou-block/1 sourceHash (hash of the artifact body). See inventory Table 1."
+  },
+  "bijou": {
+    "repository": "flyingrobots/bijou",
+    "commit": "21ec943e107cbbbc3aa574309aee210e9758050d"
+  },
+  "producer": "Bijou remains the sole producer of fixture bytes. This repository locks references; it does not copy or rewrite expected SDL.",
+  "no_golden_regeneration": true,
+  "fixtures": [
+    {
+      "records": ["DX-046"],
+      "path": "examples/docs/fixtures/graphql/navigation-list.graphql",
+      "bytes": 1754,
+      "sha256": "7075ba7a417e810464333009afddd8213d12e3ff5a75879c222b3f860de58795",
+      "role": "Live checked-in GraphQL SDL for NavigationListBlock / dogfood.navigation. DX-044–046 proof law applies to compiles of this file. Dual-compile (F2) uses it as the shared live input."
+    }
+  ],
+  "named_not_on_disk": [
+    {
+      "records": ["DX-044"],
+      "kind": "inline-sdl-in-tests",
+      "sourceName": "release-title.graphql",
+      "bijou_test_support": "packages/bijou/src/core/graphql-bijou-block.test-support.ts",
+      "note": "DX-044 compiled inline ReleaseTitle SDL. No checked-in .graphql file exists on disk at the Bijou pin. Do not invent a file to freeze."
+    },
+    {
+      "records": ["DX-045"],
+      "kind": "inline-sdl-in-tests",
+      "sourceName": "release-card.graphql",
+      "bijou_test_support": "packages/bijou/src/core/graphql-bijou-block.test-support.ts",
+      "note": "DX-045 compiled inline grouped ReleaseCard SDL. No checked-in .graphql file exists on disk at the Bijou pin. Do not invent a file to freeze."
+    }
+  ],
+  "design_records": [
+    {
+      "record": "DX-044",
+      "archive_label": "R138",
+      "original_path": "docs/design/DX-044-graphql-authored-bijou-block-ir-proof.md",
+      "original_markdown_sha256": "ce905c02be553b475bb336f0db42faa073698eb17ee685436021903ff38201a7",
+      "bytes": 10002,
+      "read_via": "node --import tsx scripts/read-documentation.ts docs/design/DX-044-graphql-authored-bijou-block-ir-proof.md 1 250"
+    },
+    {
+      "record": "DX-045",
+      "archive_label": "R139",
+      "original_path": "docs/design/DX-045-graphql-block-groups-and-debug-facts.md",
+      "original_markdown_sha256": "aabd2d6f4d6908a40cfe5af2f2707b4ea12c787768ed96c8399c00115b94bccd",
+      "bytes": 10401,
+      "read_via": "node --import tsx scripts/read-documentation.ts docs/design/DX-045-graphql-block-groups-and-debug-facts.md 1 250"
+    },
+    {
+      "record": "DX-046",
+      "archive_label": "R140",
+      "original_path": "docs/design/DX-046-graphql-authored-dogfood-block-fixture.md",
+      "original_markdown_sha256": "34ece72bb060027e7bc9971be67294e2b0dfd0a754a87295eeb5bbab6aa37f12",
+      "bytes": 11347,
+      "read_via": "node --import tsx scripts/read-documentation.ts docs/design/DX-046-graphql-authored-dogfood-block-fixture.md 1 250"
+    }
+  ],
+  "expected_evidence_names": [
+    "SDL-byte sha256 (this freeze)",
+    "bijou-block/1 sourceName",
+    "bijou-block/1 sourceHash",
+    "bijou-block/1 id",
+    "bijou-block/1 component",
+    "bijou-block/1 rootNodeId",
+    "bijou-block/1 groups",
+    "bijou-block/1 fields",
+    "ui-scene-ir/1 sceneHash",
+    "ui-scene-ir/1 sourceMap",
+    "graphql-bijou-block-debug/1 artifactHash",
+    "graphql-bijou-block-debug/1 sceneHash",
+    "graphql-bijou-block-debug/1 summaryHash",
+    "graphql-bijou-block-debug/1 i18nKeys",
+    "graphql-bijou-block-debug/1 tokenRefs",
+    "graphql-bijou-block-debug/1 actionIds",
+    "graphql-bijou-block-debug/1 bindingIds",
+    "graphql-bijou-block-debug/1 lowerModes",
+    "terminal cellSourceMap",
+    "VISOR fixture sourceHash (hashUiSceneValue(sourceText); not this pin)",
+    "VISOR fixture normalizedSourceHash (artifact sourceHash)"
+  ]
+}
