@@ -68,7 +68,7 @@ Version constant: `BIJOU_BLOCK_ARTIFACT_VERSION = "bijou-block/1"` (`packages/bi
 | `sourceTypeName` | string GraphQL type name | Yes | Yes | same |
 | `sourceName` | string; default `inline.graphql`; no absolute paths | Yes | Yes (semantics: relative/neutral name) | DX-044 Source Map Posture; `CompileGraphqlBijouBlockOptions` in `part01.ts` |
 | `sourceHash` | `sha256:` + 64 hex from `hashUiSceneValue(body)` | Yes (field present on hashed object for `artifactHash`) | Yes as named field; **meaning** tracked in Table 1 | `packages/bijou/src/core/graphql-bijou-block.part02.ts`; `sha256-text.ts` |
-| `rootNodeId` | string | Yes | Yes | `part01.ts` |
+| `rootNodeId` | string; GraphQL oracle always `\`${blockId}.root\`` | Yes | Yes | `compileGraphqlBijouBlock` in `packages/bijou/src/core/graphql-bijou-block.part02.ts` |
 | `groups[]` | `{ id, label?, source, layout }` — `layout` always present (may be `{}`) | Yes | Yes | `BijouBlockGroup` in `part01.ts`; `layoutFor` in `part07.ts` |
 | `groups[].layout` | `UiLayoutIntent` `{ x?, y?, width?, height? }` optional numbers | Yes | Yes (all-optional geometry) | `packages/bijou/src/core/ui-scene-contract.ts` `UiLayoutIntent` |
 | `fields[]` | field records (below) | Yes | Yes | `BijouBlockField` in `part01.ts` |
@@ -126,6 +126,7 @@ The GraphQL → `bijou-block/1` → `ui-scene-ir/1` path always writes the follo
 
 | Always-on fill (exact shape) | Where | Citation |
 | --- | --- | --- |
+| `rootNodeId = \`${blockId}.root\`` (always; not taken from SDL) | Artifact + scene `rootNodeId` | `compileGraphqlBijouBlock` in `packages/bijou/src/core/graphql-bijou-block.part02.ts` |
 | `portability: { "level": "portable" }` | Scene root | `lowerBijouBlockToUiScene` in `packages/bijou/src/core/graphql-bijou-block.part03.ts` |
 | Root `metadata`: `{ "artifactVersion": "<bijou-block/1>", "sourceTypeName": "<GraphQL type>" }` | Root `UiNode` | `part03.ts` (root node construction) |
 | Group `metadata`: always `{ "graphqlGroup": "<group.id>" }`; plus `"label"` when `@bijouGroup` supplies `label:` | Group nodes | `metadataForGroup` in `packages/bijou/src/core/graphql-bijou-block.part06.ts` |
