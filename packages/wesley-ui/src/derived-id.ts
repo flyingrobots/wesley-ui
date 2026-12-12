@@ -1,4 +1,4 @@
-import { notImplemented } from './not-implemented.js';
+import { hashStableJson } from './hash.js';
 
 export interface DerivedOccurrenceInput {
   readonly adapterProfile: string;
@@ -7,13 +7,26 @@ export interface DerivedOccurrenceInput {
   readonly sceneId: string;
 }
 
-export function hashDerivedOccurrenceId(_input: DerivedOccurrenceInput): string {
-  notImplemented('hashDerivedOccurrenceId');
+export function hashDerivedOccurrenceId(input: DerivedOccurrenceInput): string {
+  return hashStableJson({
+    adapterProfile: input.adapterProfile,
+    expansionPath: input.expansionPath,
+    kind: 'derived-occurrence/1',
+    sceneHash: input.sceneHash,
+    sceneId: input.sceneId,
+  }, 'derived-occurrence/1');
 }
 
 export function assertNoDerivedIdCollision(
-  _authoredIds: readonly string[],
-  _derivedIds: readonly string[],
+  authoredIds: readonly string[],
+  derivedIds: readonly string[],
 ): void {
-  notImplemented('assertNoDerivedIdCollision');
+  const authored = new Set(authoredIds);
+  const seen = new Set<string>();
+  for (const id of derivedIds) {
+    if (authored.has(id) || seen.has(id)) {
+      throw new Error(`derived-id-collision: ${id}`);
+    }
+    seen.add(id);
+  }
 }

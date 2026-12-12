@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wui.verify.corpus",
+  "title": "wui.verify.corpus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_schema", "ok", "checked", "message"],
+  "properties": {
+    "_schema": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "const": "wui.verify.corpus" },
+        "version": { "const": "1.0.0" }
+      }
+    },
+    "ok": { "type": "boolean" },
+    "checked": { "type": "integer", "minimum": 0 },
+    "message": { "type": "string" }
+  }
+}
