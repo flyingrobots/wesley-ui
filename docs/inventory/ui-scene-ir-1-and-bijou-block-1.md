@@ -17,7 +17,7 @@ related:
 
 This inventory answers RFC Q3 for flyingrobots/wesley-ui#7: which v1 fields, encodings, and hash inputs must remain unchanged for dual-compile parity between Bijou's oracle path and a future WUI compile profile.
 
-It is research evidence only. It does not freeze fixture bytes (flyingrobots/wesley-ui#9), change v1 encodings, or resolve Compound Eye mapping (Q6).
+It is research evidence only. Fixture byte pins live in [`docs/oracle/dx-044-046-fixture-corpus.md`](../oracle/dx-044-046-fixture-corpus.md) (flyingrobots/wesley-ui#9). This inventory does not change v1 encodings or resolve Compound Eye mapping (Q6).
 
 Repaired after Baker Street on flyingrobots/wesley-ui#16 (findings F-1–F-8) in flyingrobots/wesley-ui#23.
 
@@ -193,6 +193,7 @@ _Table 5. Debug and source-map facts used by the landed GraphQL proof chain._
 | Path / record | Role |
 | --- | --- |
 | `flyingrobots/bijou` `examples/docs/fixtures/graphql/navigation-list.graphql` | Live SDL fixture used in compiler tests and #531 narrative |
+| [`docs/oracle/dx-044-046-fixture-corpus.md`](../oracle/dx-044-046-fixture-corpus.md) | T1 freeze: SDL-byte SHA-256 of that fixture plus DX-044/045 named-not-on-disk rows (flyingrobots/wesley-ui#9) |
 | Archive DX-044 / DX-045 / DX-046 under Bijou book corpus (read via `scripts/read-documentation.ts`) | Landed proof law: flow, hash stability, source maps, groups, DOGFOOD fixture |
 | `packages/bijou/src/core/ui-scene-contract.ts` | Normative `ui-scene-ir/1` TypeScript shape |
 | `packages/bijou/src/core/ui-scene-target-profile.ts` | Normative `UiTargetProfile` / portability shapes |
@@ -212,7 +213,7 @@ _Table 6. Immutable citation set for “must remain unchanged” rows above._
 | Gap | Why it is open | Not answered here |
 | --- | --- | --- |
 | Compound Eye / ommatidium companion field map (Q6) | Local Compound hierarchy unverified; outside container flyingrobots/wesley-ui#15 | Full Compound contract |
-| Exact frozen byte corpus pins | Owned by flyingrobots/wesley-ui#9 | Fixture freeze |
+| Exact frozen byte corpus pins | Closed by flyingrobots/wesley-ui#9: [`docs/oracle/dx-044-046-fixture-corpus.md`](../oracle/dx-044-046-fixture-corpus.md) | Dual-compile harness (F2 / flyingrobots/wesley-ui#11) |
 | Whether dual-compile requires byte identity on `sourceHash` vs only on `sceneHash` / `artifactHash` after digest rename | Owned by flyingrobots/wesley-ui#11 comparator law + DL-038 reconciliation | F2 gate design |
 | Geordi packed-cell / browser receipt field parity vs Scene IR | Endpoint evidence, not IR digest membership | flyingrobots/wesley-ui#6 residuals matrix |
 | Whether `metadata` on `UiNode` has a closed schema in v1 | Contract allows `Record<string, unknown>`; oracle always-on keys listed in Table 3b, not a closed product schema | Inventing a metadata schema |
