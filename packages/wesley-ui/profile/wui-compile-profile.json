@@ -1,0 +1,59 @@
+{
+  "schema": "wesley-ui.compile-profile",
+  "version": "1.0.0",
+  "id": "wui-compile/1",
+  "title": "WUI compile profile for ui-scene-ir/1",
+  "issue": "flyingrobots/wesley-ui#10",
+  "topology": "hybrid-declared-profile-plus-thin-emitters",
+  "digest": {
+    "algorithm": "SHA-256",
+    "alphabet": "sha256: + 64 lowercase hex",
+    "encoder": "key-sorted compact JSON (inventory Table 4)",
+    "sceneContractLabel": "ui-scene-ir/1",
+    "blockContractLabel": "ui-scene-ir/1",
+    "settingsContractLabel": "lowering-settings/1",
+    "derivedOccurrenceContractLabel": "derived-occurrence/1",
+    "sdlBytePin": "unprefixed-64-lowercase-hex of exact file bytes"
+  },
+  "artifacts": ["bijou-block/1", "ui-scene-ir/1"],
+  "adapterProfile": "wui-compile/1@ui-scene-ir/1",
+  "oracleAdapter": {
+    "temporary": true,
+    "module": "oracle-adapter",
+    "replacedBy": "flyingrobots/wesley-ui#11",
+    "uses": "Bijou compileGraphqlBijouBlock from BIJOU_ROOT source or dist (compile-only). F2 replaces this with Wesley parse.",
+    "doesNotImport": [
+      "@flyingrobots/bijou",
+      "@flyingrobots/bijou-tui",
+      "@flyingrobots/bijou-web",
+      "@flyingrobots/bijou-node",
+      "@flyingrobots/bijou-terminal-host"
+    ],
+    "note": "Bijou remains production authoring until F5 / flyingrobots/bijou#531. WUI does not paint."
+  },
+  "settingsDefaults": {
+    "target": "bijou-terminal",
+    "outputMode": "inspection",
+    "theme": {
+      "tokenPack": "bijou-book/1"
+    },
+    "policy": {
+      "chrome": "thick"
+    }
+  },
+  "corpus": {
+    "manifest": "docs/oracle/dx-044-046-fixture-corpus.json",
+    "bijouRepository": "flyingrobots/bijou",
+    "bijouCommit": "21ec943e107cbbbc3aa574309aee210e9758050d"
+  },
+  "declaredDigests": [
+    {
+      "path": "examples/docs/fixtures/graphql/navigation-list.graphql",
+      "sdlSha256": "7075ba7a417e810464333009afddd8213d12e3ff5a75879c222b3f860de58795",
+      "sourceName": "examples/docs/fixtures/graphql/navigation-list.graphql",
+      "sourceHash": "sha256:c918f4c371a43536cefa1de1993c22713d27a321e3da96b5658fd036cead89d7",
+      "artifactHash": "sha256:c65a8a04e70f768881eee2faee3995cd4ccda46aebb5c3f87da1fcb435744296",
+      "sceneHash": "sha256:5c62f424bcd6ab52e22f3fdd3299e9a3c12acdc8fba1d119c07565135334c709"
+    }
+  ]
+}

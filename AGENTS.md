@@ -4,10 +4,7 @@ Guide for humans and agents working in `flyingrobots/wesley-ui` (WUI).
 
 ## What this repository is
 
-WUI (`wesley-ui`, pronounced WOOIEEE) is the proposed portable UI compile edge:
-GraphQL/UI SDL → versioned Scene IR. Product adapters Bloom scenes under
-`LoweringSettings`. Design vocabulary and decisions live here; the compiler is
-not claimed as shipped until migration evidence says so.
+WUI (`wesley-ui`, pronounced WOOIEEE) is the proposed portable UI compile edge: GraphQL/UI SDL → versioned Scene IR. Product adapters Bloom scenes under `LoweringSettings`. Design vocabulary and decisions live here; the compiler is not claimed as shipped until migration evidence says so.
 
 ## Read first
 
@@ -31,4 +28,9 @@ not claimed as shipped until migration evidence says so.
 ## Validation
 
 - Design-only changes need no sealed suite.
-- When executable surfaces land, record acceptance evidence on the issue and PR.
+- Compile profile (F1, flyingrobots/wesley-ui#10):
+  - `npm test` with `BIJOU_ROOT` set to a Bijou checkout at the T1 pin (or `.oracle/bijou`).
+  - `npm run wui-compile -- --sdl "$BIJOU_ROOT/examples/docs/fixtures/graphql/navigation-list.graphql"`
+  - `npm run verify:corpus` reads `docs/oracle/dx-044-046-fixture-corpus.json`, compiles each live `fixtures[]` entry, checks the profile’s declared digests (`sha256:` + 64 hex), and fails on a missing file.
+- The compiler package must not depend on `@flyingrobots/bijou` app/runtime packages. The temporary `oracle-adapter` loads compile-only `compileGraphqlBijouBlock` from `BIJOU_ROOT` files until F2 (flyingrobots/wesley-ui#11).
+- Bijou remains production authoring until F5. Do not claim Garden service or endpoint lowering.

@@ -19,7 +19,7 @@ UI is a garden: a Bud declares what it is, not what it looks like when it blooms
 
 ## Project status
 
-This repository holds the adopted architecture baseline (RFC 0.2.1 and four companion ADRs). No compiler package, Garden service, migration, or release is claimed here yet. Design records live under [`docs/adr/`](docs/adr/).
+This repository holds the adopted architecture baseline (RFC 0.2.1 and four companion ADRs) and the F1 compile profile that emits `ui-scene-ir/1` for the frozen DX corpus. No Garden service, published npm release, or Bijou authoring switch is claimed. Bijou remains production authoring until F5 (flyingrobots/bijou#531). Design records live under [`docs/adr/`](docs/adr/). Compile how-to: [`docs/compile-profile.md`](docs/compile-profile.md).
 
 | Document | Ruling | Ratification |
 | --- | --- | --- |
@@ -35,14 +35,17 @@ Field-level digest inventory for dual-compile parity (Q3): [`docs/inventory/ui-s
 
 LoweringSettings encoding and derived occurrence ID schemas (Q4): [`docs/decisions/2026-12-12-lowering-settings-ids.md`](docs/decisions/2026-12-12-lowering-settings-ids.md) (flyingrobots/wesley-ui#8).
 
-Frozen DX-044–046 fixture corpus (T1): [`docs/oracle/dx-044-046-fixture-corpus.md`](docs/oracle/dx-044-046-fixture-corpus.md) (flyingrobots/wesley-ui#9). Verify with the commands on that page; do not regenerate goldens.
+Frozen DX-044–046 fixture corpus (T1): [`docs/oracle/dx-044-046-fixture-corpus.md`](docs/oracle/dx-044-046-fixture-corpus.md) (flyingrobots/wesley-ui#9). Verify SDL bytes with the commands on that page; do not regenerate goldens.
+
+WUI compile profile (F1): [`docs/compile-profile.md`](docs/compile-profile.md) (flyingrobots/wesley-ui#10). `npm run wui-compile` compiles live corpus fixtures; `npm run verify:corpus` checks the profile’s declared `sha256:` digests.
 
 ## Non-goals (today)
 
 - A universal widget runtime, layout engine, or action dispatcher inside Wesley
 - Renaming Bijou Blocks, Compound eye concepts, or Profunctor page blocks
 - Pixel parity across unlike endpoints
-- Implementing the compiler, Garden service, or shadcn export in this pass
+- Garden service, shadcn export, or endpoint Bloom in this pass
+- Replacing Bijou production authoring (F5 / flyingrobots/bijou#531)
 
 ## License
 

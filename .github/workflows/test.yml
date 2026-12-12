@@ -1,0 +1,36 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout wesley-ui
+        uses: actions/checkout@v4
+      - name: Checkout Bijou oracle pin
+        uses: actions/checkout@v4
+        with:
+          repository: flyingrobots/bijou
+          ref: 21ec943e107cbbbc3aa574309aee210e9758050d
+          path: .oracle/bijou
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+        env:
+          BIJOU_ROOT: ${{ github.workspace }}/.oracle/bijou
+      - name: Verify frozen corpus
+        run: npm run verify:corpus
+        env:
+          BIJOU_ROOT: ${{ github.workspace }}/.oracle/bijou

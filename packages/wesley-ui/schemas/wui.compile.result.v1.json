@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wui.compile.result",
+  "title": "wui.compile.result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_schema", "ok", "sourceName", "sdlSha256", "sourceHash", "artifactHash", "sceneHash", "outDir"],
+  "properties": {
+    "_schema": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "const": "wui.compile.result" },
+        "version": { "const": "1.0.0" }
+      }
+    },
+    "ok": { "const": true },
+    "sourceName": { "type": "string" },
+    "sdlSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "sourceHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "artifactHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "sceneHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "outDir": { "type": ["string", "null"] }
+  }
+}
