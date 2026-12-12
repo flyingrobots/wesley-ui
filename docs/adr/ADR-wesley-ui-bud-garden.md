@@ -5,7 +5,7 @@ type: decision
 status: accepted
 date: 2026-12-11
 scope: architecture-only
-ratification: owner-adoption-pending
+ratification: adopted
 related:
   - RFC-wesley-ui-scene-hexagon.md
   - ADR-wesley-ui-compiler-boundary.md
@@ -16,7 +16,7 @@ related:
 
 # ADR: Portable Bud Garden and Distribution
 
-**Disposition: Accept an offline, pinned Garden of versioned Bud semantic contracts; reject embedding a live registry service in the compiler.** The accepted-status record is prepared for owner adoption and does not assert that it has been committed or ratified in any repository. Vocabulary: see [`GLOSSARY.md`](../../GLOSSARY.md).
+**Disposition: Accept an offline, pinned Garden of versioned Bud semantic contracts; reject embedding a live registry service in the compiler.** Owner adoption recorded for flyingrobots/wesley-ui#1. Vocabulary: see [`GLOSSARY.md`](../../GLOSSARY.md).
 
 ## Context
 
