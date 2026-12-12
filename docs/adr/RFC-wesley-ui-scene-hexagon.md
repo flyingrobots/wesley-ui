@@ -4,8 +4,9 @@ title: "WUI Bloomin' Onion: Portable Scene Hexagon"
 summary: "WUI compiles Buds into portable Scene IR; independent adapters Bloom them under settings; a Garden distributes semantic contracts."
 type: decision
 visibility: public
-status: draft
+status: accepted
 stage: editors-edition
+ratification: adopted
 revision: "0.2.1"
 created: 2026-12-10
 related:
@@ -52,7 +53,7 @@ This is a delta on [DX-042][dx042], [DX-043][dx043], the landed [DX-044–046][d
 | B. Bijou-specific compiler as permanent authority | A local proof mechanism becomes a second SDL dialect | Reject |
 | C. One compiler, UI framework and renderer runtime | Every target inherits one product's architecture | Reject |
 
-Four companion ADRs record the accepting architectural rulings: [compiler boundary][adr1], [identity and expansion][adr2], [evidence and conformance][adr3], and [Bud Garden distribution][adr4]. Canonical vocabulary lives in [`GLOSSARY.md`][glossary]. The exact package topology, wire schemas and fixture migration remain implementation work. These records are supplied for owner adoption, not as evidence of repository ratification or authority to execute migration.
+Four companion ADRs record the accepting architectural rulings: [compiler boundary][adr1], [identity and expansion][adr2], [evidence and conformance][adr3], and [Bud Garden distribution][adr4]. Canonical vocabulary lives in [`GLOSSARY.md`][glossary]. The exact package topology, wire schemas and fixture migration remain implementation work. Owner adoption of this RFC (0.2.1) and the four ADRs is recorded (flyingrobots/wesley-ui#1). Adoption authorizes design-gated follow-on work against these laws; it does not ship a compiler, Garden service, or migration by itself.
 
 ## Motivation
 
@@ -439,7 +440,7 @@ The Bijou archive is used because its original design Markdown paths were unavai
 
 ## Colophon
 
-Editor's Edition **0.2.1**, 2026-12-11. Vocabulary ratification: **WUI** / WOOIEEE, **Bud**, **Bloom**, **Garden**, and **Bloomin' Onion** are locked in [`GLOSSARY.md`][glossary]; this RFC keeps a short matching table and defers full definitions there. Earlier drafts used Brick; prefer Bud. Revision from the owner's steered RFC and the 0.1 / 0.2.0 review drafts. Accompanied by four accepting ADR drafts with provisional filenames rather than allocated repository numbers, including [Portable Bud Garden and Distribution][adr4]. No compiler, Garden service, issue, PR or migration is authorized by this document pass. Compound, the local companion notes and the exact local `MARKDOWN.md` conventions remain to reconcile. The accepting decisions are proposed for owner adoption; publication and implementation remain outside this document pass.
+Editor's Edition **0.2.1**, 2026-12-11. Vocabulary ratification: **WUI** / WOOIEEE, **Bud**, **Bloom**, **Garden**, and **Bloomin' Onion** are locked in [`GLOSSARY.md`][glossary]; this RFC keeps a short matching table and defers full definitions there. Earlier drafts used Brick; prefer Bud. Revision from the owner's steered RFC and the 0.1 / 0.2.0 review drafts. Accompanied by four accepting ADRs with provisional filenames rather than allocated repository numbers, including [Portable Bud Garden and Distribution][adr4]. Owner adoption recorded 2026-12-12 (flyingrobots/wesley-ui#1). Compound, the local companion notes and the exact local `MARKDOWN.md` conventions remain to reconcile. A compiler, Garden service, or parser retirement still needs its own feature authorization and evidence gates.
 
 One romanesco is enough: the Bloomin' Onion is the architecture nickname, not a CLI. Dig the garden.
 
