@@ -48,7 +48,7 @@ Bijou hashes portable JSON with `hashStableJson` / `hashUiSceneValue`: UTF-8 SHA
 | DL-038 planned SDL-byte `sourceDigest` | Exact SDL file bytes (planned Wesley / dual-compile provenance) | Distinct from VISOR string-hash; naming per DL-038 / DL-050 | Yes as a **planned separate** claim; must not be silently merged with VISOR `hashUiSceneValue(sourceText)` | `docs/design/DL-038-wesley-boundary.md`; `docs/design/DL-050-bijou-scene-hexagon-role.md` |
 | Wesley semantic / IR digest | Wesley `schema hash --json` → `schemaHash` over L1 IR | Unprefixed SHA-256 hex | Yes as the planned semantic digest owner after #531; not Bijou TS `sourceHash` | DL-038 Evidence table (Wesley CLI hash contract) |
 | `artifactHash` (debug / VISOR) | `hashUiSceneValue(bijouBlock)` over the full `bijou-block/1` object including its `sourceHash` | `sha256:` + 64 hex | Yes for DX-044–046 debug summary and VISOR bundle witnesses | `GraphqlBijouBlockDebugSummary.artifactHash`; `visor-artifact-bundle.part02.ts` |
-| `sceneHash` | `hashUiSceneValue(ui-scene-ir/1 scene)` | `sha256:` + 64 hex | Yes | Debug summary; DX-044 playback questions |
+| `sceneHash` | `hashUiSceneValue(ui-scene-ir/1 scene)` | `sha256:` + 64 hex | Yes | `GraphqlBijouBlockDebugSummary.sceneHash` in `packages/bijou/src/core/graphql-bijou-block.part01.ts`; assigned via `hashUiSceneValue(scene)` in `packages/bijou/src/core/ui-scene-lowering.ts` |
 | `summaryHash` | `hashUiSceneValue({ ...body, summaryHash: undefined })` — self field omitted from the hashed object | `sha256:` + 64 hex | Yes for debug-summary identity in oracle fixtures | `packages/bijou/src/core/graphql-bijou-block.part04.ts` |
 | Surface / layout hashes in lower-mode facts | Surface cell grid via `hashUiSceneSurface` / related scene hashes | Adapter Bloom evidence | **Not** a portable Scene IR digest input | `ui-scene-canonical.ts`; DX-044 terminal proof |
 
@@ -97,17 +97,17 @@ Version constant: `UI_SCENE_IR_VERSION = "ui-scene-ir/1"` (`packages/bijou/src/c
 | `sourceHash` | string (carried from block / authoring claim; Bijou form `sha256:` + 64 hex) | Yes | Yes as field; see Table 1 for meaning | same |
 | `rootNodeId` | string | Yes | Yes | same |
 | `nodes[]` | `UiNode` records; **array order significant** | Yes | Yes | same |
-| `nodes[].id` | string; unique | Yes | Yes | validation codes `duplicate-node-id` |
-| `nodes[].kind` | enum: box, text, image, group, list, table, custom, markdown | Yes | Yes | `UiNodeKind` |
-| `nodes[].role` | optional string | Yes | Yes | same |
-| `nodes[].component` | optional string | Yes | Yes | same |
-| `nodes[].parentId` / `children` | optional graph edges; `children` array order significant | Yes | Yes | same |
-| `nodes[].layout` | optional `UiLayoutIntent` | Yes | Yes | same |
-| `nodes[].text` | optional `UiTextRef` | Yes | Yes | same |
-| `nodes[].style` | optional `UiStyleRef` | Yes | Yes | same |
-| `nodes[].actions` | optional action id list; array order significant | Yes | Yes | same |
-| `nodes[].state` | optional `{ checked?: boolean }` | Yes | Yes; absent-by-default keeps bytes stable | `UiNodeState` comment in contract |
-| `nodes[].metadata` | optional `Record<string, unknown>` — GraphQL oracle always writes keys on root/group/field (below) | Yes | Yes (contents are authored facts when present) | same; `part03.ts` / `part06.ts` / `part07.ts` |
+| `nodes[].id` | string; unique | Yes | Yes | `UiNode.id` in `packages/bijou/src/core/ui-scene-contract.ts`; uniqueness enforced as `duplicate-node-id` in `packages/bijou/src/core/ui-scene-validation.ts` |
+| `nodes[].kind` | enum: box, text, image, group, list, table, custom, markdown | Yes | Yes | `UiNodeKind` in `packages/bijou/src/core/ui-scene-contract.ts` |
+| `nodes[].role` | optional string | Yes | Yes | `ui-scene-contract.ts` |
+| `nodes[].component` | optional string | Yes | Yes | `ui-scene-contract.ts` |
+| `nodes[].parentId` / `children` | optional graph edges; `children` array order significant | Yes | Yes | `ui-scene-contract.ts` |
+| `nodes[].layout` | optional `UiLayoutIntent` | Yes | Yes | `ui-scene-contract.ts` |
+| `nodes[].text` | optional `UiTextRef` | Yes | Yes | `ui-scene-contract.ts` |
+| `nodes[].style` | optional `UiStyleRef` | Yes | Yes | `ui-scene-contract.ts` |
+| `nodes[].actions` | optional action id list; array order significant | Yes | Yes | `ui-scene-contract.ts` |
+| `nodes[].state` | optional `{ checked?: boolean }` | Yes | Yes; absent-by-default keeps bytes stable | `UiNodeState` in `ui-scene-contract.ts` |
+| `nodes[].metadata` | optional `Record<string, unknown>` — GraphQL oracle always writes keys on root/group/field (Table 3b) | Yes | Yes (contents are authored facts when present) | `ui-scene-contract.ts`; writers in `part03.ts` / `part06.ts` / `part07.ts` |
 | `bindings[]` | binding records; array order significant | Yes | Yes | `UiBinding` in `ui-scene-contract.ts` |
 | `actions[]` | action records; array order significant | Yes | Yes | `UiAction` in `ui-scene-contract.ts` |
 | `tokenUses[]` | `{ nodeId, slot, token }` | Yes | Yes | `UiTokenUse` |
@@ -122,23 +122,23 @@ Related receipt version `ui-scene-receipt/1` is a **Bloom / witness** envelope, 
 
 ## GraphQL oracle always-on fills
 
-The GraphQL → `bijou-block/1` → `ui-scene-ir/1` path always writes the following, even when SDL omits an optional directive argument. F1 JSON that matches Tables 2–3 but skips these fills will miss DX-044–046 hashes.
+The GraphQL → `bijou-block/1` → `ui-scene-ir/1` path always writes the following concrete values (not merely “optional families”). F1 JSON that matches Tables 2–3 but skips these fills will miss DX-044–046 hashes.
 
-| Always-on fill | Where | Citation |
+| Always-on fill (exact shape) | Where | Citation |
 | --- | --- | --- |
-| `portability: { level: 'portable' }` | Scene root | `packages/bijou/src/core/graphql-bijou-block.part03.ts` |
-| Root node `metadata`: `artifactVersion`, `sourceTypeName` | Root `UiNode` | same |
-| Group node `metadata`: group identity keys; `label` when present | Group nodes | `metadataForGroup` in `part06.ts` |
-| Field node `metadata` keys from field compile | Field nodes | `nodeForField` / metadata in `part07.ts` |
-| Action `label` (from field `text`) and `targetNodeId` | `actions[]` when field has action | `part03.ts` |
-| Semantic source-anchor grammar (type/field), not line/column | `source` / `sourceMap[]` | DX-044; `part02.ts` / `part06.ts` |
-| `${id}.root` (and related) root identity conventions | Root / group ids as emitted | `part02.ts` / `part06.ts` |
-| `layout` always present on groups and fields (possibly `{}`) | Artifact groups/fields | `layoutFor` in `part07.ts` |
-| Binding `targetProperty` defaults to `'text'` | Bindings | `bindingFor` in `part07.ts` |
-| i18n-only text on the navigation-list / DX path (when SDL uses i18n) | Field `text` / `i18nUses` | DX-046 fixture; `part07.ts` / `part08.ts` |
-| `bijou-terminal` profiles require positive `cols` and `rows` | `targetProfiles[]` | `part07.ts`; `ui-scene-target-profile.ts` |
+| `portability: { "level": "portable" }` | Scene root | `lowerBijouBlockToUiScene` in `packages/bijou/src/core/graphql-bijou-block.part03.ts` |
+| Root `metadata`: `{ "artifactVersion": "<bijou-block/1>", "sourceTypeName": "<GraphQL type>" }` | Root `UiNode` | `part03.ts` (root node construction) |
+| Group `metadata`: always `{ "graphqlGroup": "<group.id>" }`; plus `"label"` when `@bijouGroup` supplies `label:` | Group nodes | `metadataForGroup` in `packages/bijou/src/core/graphql-bijou-block.part06.ts` |
+| Field `metadata`: always `{ "graphqlField": "<fieldName>", "graphqlType": "<graphqlType>" }` | Field nodes | `nodeForField` in `packages/bijou/src/core/graphql-bijou-block.part07.ts` |
+| Field `source` string: `` `${sourceName}#type.${typeName}.field.${fieldName}` `` | Artifact field + `sourceMap[]` | `bijouBlockFieldFor` in `part06.ts` |
+| Group `source` string: `` `${sourceName}#type.${typeName}.group.${id}` `` | Artifact group + `sourceMap[]` | `groupsFor` in `part06.ts` |
+| Field `text`: always `{ "kind": "i18n", "key": "…", "fallback": "…" }` — `@bijouI18n` is required on every text field | Artifact fields / scene `text` / `i18nUses` | `requireDirective(field, 'bijouI18n')` in `part06.ts` |
+| Action (when `@bijouAction` present): `label` copied from field `text`; `targetNodeId` = field `nodeId` | `actions[]` | `part03.ts` |
+| `layout` always present on groups and fields (object may be `{}`) | Artifact groups/fields | `layoutFor` in `part07.ts` |
+| Binding `targetProperty` defaults to `"text"` when `@bijouBind` omits it | Bindings | `bindingFor` in `part07.ts` |
+| `targetProfiles`: single `{ "kind": "bijou-terminal", "cols": <n>, "rows": <n> }` (`@bijouTarget` required; only `bijou-terminal` accepted) | Scene / artifact `targetProfiles[]` | `targetProfilesFor` in `part07.ts`; `ui-scene-target-profile.ts` |
 
-_Table 3b. Oracle always-on fills. Dual-compile that only mirrors “optional” rows in Tables 2–3 will diverge._
+_Table 3b. Oracle always-on fills with transcribed JSON keys and source-anchor grammar. Dual-compile that only mirrors “optional” rows in Tables 2–3 will diverge._
 
 ## Nested hashed types
 
