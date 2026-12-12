@@ -8,28 +8,28 @@
   "fixtures": [
     {
       "id": "malformed-sdl-missing-bijouI18n",
-      "matrixCase": "Malformed declarations (unparseable SDL, missing required directive args, duplicate @bijou* of the same name where the compiler forbids it)",
+      "matrixCase": "Malformed declarations (unparseable SDL, missing required directive args, duplicate `@bijou*` of the same name where the compiler forbids it)",
       "expectedOutcome": "Refuse",
       "expectedCodes": ["invalid-sdl"],
       "driver": "sdl-compile"
     },
     {
       "id": "malformed-ir-unsupported-version",
-      "matrixCase": "Malformed Scene IR (unsupported irVersion, missing root, invalid node state)",
+      "matrixCase": "Malformed Scene IR (unsupported `irVersion`, missing root, invalid node state)",
       "expectedOutcome": "Refuse",
       "expectedCodes": ["unsupported-ir-version"],
       "driver": "scene-validation"
     },
     {
       "id": "malformed-ir-root-missing",
-      "matrixCase": "Malformed Scene IR (unsupported irVersion, missing root, invalid node state)",
+      "matrixCase": "Malformed Scene IR (unsupported `irVersion`, missing root, invalid node state)",
       "expectedOutcome": "Refuse",
       "expectedCodes": ["root-node-missing"],
       "driver": "scene-validation"
     },
     {
       "id": "malformed-ir-invalid-node-state",
-      "matrixCase": "Malformed Scene IR (unsupported irVersion, missing root, invalid node state)",
+      "matrixCase": "Malformed Scene IR (unsupported `irVersion`, missing root, invalid node state)",
       "expectedOutcome": "Refuse",
       "expectedCodes": ["invalid-node-state"],
       "driver": "scene-validation"

@@ -54,6 +54,34 @@ const presentationSettings = (theme: Record<string, unknown>): LoweringSettings 
 });
 
 describe('F3 refusal parity (D7 matrix)', () => {
+  it('catalog covers every Bijou-oracle matrix case that is not Deferred', () => {
+    const catalogPath = join(repoRoot(), 'docs/oracle/refusal-fixtures.json');
+    const catalog = JSON.parse(readFileSync(catalogPath, 'utf8')) as {
+      readonly fixtures: readonly { readonly matrixCase: string; readonly expectedOutcome: string }[];
+    };
+    const covered = new Set(catalog.fixtures.map((fixture) => fixture.matrixCase));
+    const matrix = readFileSync(join(repoRoot(), 'docs/residuals-refusal-matrix.md'), 'utf8');
+    const missing: string[] = [];
+    for (const line of matrix.split('\n')) {
+      if (!line.startsWith('| ') || line.startsWith('| Case') || line.startsWith('| ---')) {
+        continue;
+      }
+      const cells = line.split('|').map((cell) => cell.trim()).filter((cell) => cell.length > 0);
+      if (cells.length < 2) {
+        continue;
+      }
+      const caseName = cells[0]!;
+      const oracle = cells[1]!;
+      if (oracle === 'Deferred' || (!oracle.startsWith('Refuse') && !oracle.startsWith('Admit'))) {
+        continue;
+      }
+      if (!covered.has(caseName)) {
+        missing.push(caseName);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
   describe('Malformed declarations', () => {
     it('refuses unparseable / missing required @bijouI18n SDL as invalid-sdl', () => {
       const path = join(bijouRoot(), 'examples/docs/fixtures/graphql/navigation-list.graphql');
@@ -318,11 +346,11 @@ describe('F3 refusal parity (D7 matrix)', () => {
 
   describe('Node kind the terminal cannot draw', () => {
     it('refuses markdown (and other non text/group) kinds for bijou-terminal', () => {
+      const base = baseValidScene();
       const scene = baseValidScene({
-        nodes: [
-          { id: 'root', kind: 'group', children: ['md'] },
-          { id: 'md', kind: 'markdown', parentId: 'root' },
-        ],
+        nodes: base.nodes.map((node) => (
+          node.id === 'item' ? { ...node, kind: 'markdown' } : node
+        )),
       });
       const result = evaluateBloomPreflight({
         scene,

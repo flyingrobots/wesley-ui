@@ -33,4 +33,5 @@ WUI (`wesley-ui`, pronounced WOOIEEE) is the proposed portable UI compile edge: 
   - `npm run wui-compile -- --sdl "$BIJOU_ROOT/examples/docs/fixtures/graphql/navigation-list.graphql" --source-name examples/docs/fixtures/graphql/navigation-list.graphql`
   - `npm run verify:corpus` reads `docs/oracle/dx-044-046-fixture-corpus.json`, compiles each live `fixtures[]` entry, checks the profile’s declared digests (`sha256:` + 64 hex), and fails on a missing file.
 - The compiler package must not depend on `@flyingrobots/bijou` app/runtime packages. The temporary `oracle-adapter` loads compile-only `compileGraphqlBijouBlock` from `BIJOU_ROOT` files until F2 (flyingrobots/wesley-ui#11).
+- Refusal parity (F3, flyingrobots/wesley-ui#12): `npm test` includes `refusal-parity.test.ts` against [`docs/residuals-refusal-matrix.md`](docs/residuals-refusal-matrix.md). Fixture index: [`docs/oracle/refusal-fixture-index.md`](docs/oracle/refusal-fixture-index.md). Silent degrade without typed refusal fails the suite. Production Bijou path stays unchanged.
 - Bijou remains production authoring until F5. Do not claim Garden service or endpoint lowering.

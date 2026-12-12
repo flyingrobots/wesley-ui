@@ -77,6 +77,8 @@ Expansion budget is the one row where today's TypeScript lowerer is thinner than
 
 Negative fixtures for malformed SDL/IR, duplicate and dangling identities, unsupported `requires`, and static-action preservation. Expansion-budget fixtures can land with the first settings object that carries an explicit budget; until then, document the refusal code without inventing a silent default limit.
 
+F3 fixture index (flyingrobots/wesley-ui#12): [`docs/oracle/refusal-fixture-index.md`](./oracle/refusal-fixture-index.md) and [`docs/oracle/refusal-fixtures.json`](./oracle/refusal-fixtures.json).
+
 ## Appendices
 
 ### Colophon
