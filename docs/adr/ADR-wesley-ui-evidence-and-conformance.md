@@ -5,7 +5,7 @@ type: decision
 status: accepted
 date: 2026-12-10
 scope: architecture-only
-ratification: owner-adoption-pending
+ratification: adopted
 related:
   - RFC-wesley-ui-scene-hexagon.md
   - ADR-wesley-ui-compiler-boundary.md
@@ -16,7 +16,7 @@ related:
 
 # ADR: Portable claims are scoped evidence, and migration is earned
 
-**Disposition: Accept explicit capability admission, scoped evidence and fixture-gated migration.** The accepted-status record is prepared for owner adoption and does not assert that it has been committed or ratified in any repository. Vocabulary: see [`GLOSSARY.md`](../../GLOSSARY.md).
+**Disposition: Accept explicit capability admission, scoped evidence and fixture-gated migration.** Owner adoption recorded for flyingrobots/wesley-ui#1. Vocabulary: see [`GLOSSARY.md`](../../GLOSSARY.md).
 
 ## Context
 

@@ -5,7 +5,7 @@ type: decision
 status: accepted
 date: 2026-12-10
 scope: architecture-only
-ratification: owner-adoption-pending
+ratification: adopted
 related:
   - RFC-wesley-ui-scene-hexagon.md
   - ADR-wesley-ui-identity-and-expansion.md
@@ -16,7 +16,7 @@ related:
 
 # ADR: Wesley owns the portable UI compile boundary
 
-**Disposition: Accept Option A of the [WUI Bloomin' Onion RFC](./RFC-wesley-ui-scene-hexagon.md).** The accepted-status record is prepared for owner adoption and does not assert that it has been committed or ratified in any repository. Vocabulary: see [`GLOSSARY.md`](../../GLOSSARY.md).
+**Disposition: Accept Option A of the [WUI Bloomin' Onion RFC](./RFC-wesley-ui-scene-hexagon.md).** Owner adoption recorded for flyingrobots/wesley-ui#1. Vocabulary: see [`GLOSSARY.md`](../../GLOSSARY.md).
 
 ## Context
 
@@ -43,7 +43,7 @@ The first engineering slice is a profile and conformance contract, not a new run
 
 ## Acceptance boundary
 
-Accept the ownership law, not a repository creation, implementation, release or migration. The current RFC and ADRs may be adopted together after owner review; Compound's exact local source mapping must be reconciled before its implementation profile is accepted.
+Accept the ownership law, not a repository creation, implementation, release or migration. Owner adoption of this ADR with RFC 0.2.1 is recorded (flyingrobots/wesley-ui#1); Compound's exact local source mapping must still be reconciled before its implementation profile is accepted.
 
 ## References
 
