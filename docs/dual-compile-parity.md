@@ -52,14 +52,16 @@ Human prose: `npm run wui-compile -- --verify-parity --human`. JSON lines use sc
 
 ## Two paths
 
-False green via wrapping Bijou only is forbidden. The receipt must show both paths.
+False green via wrapping Bijou only is forbidden. Path-id strings alone are not that defense.
 
 | Path id | What runs | Digest owner |
 | --- | --- | --- |
 | `bijou-oracle` | Bijou `compileGraphqlBijouBlock` → `lowerBijouBlockToUiScene` → `bijou.hashUiSceneValue` | Bijou pin modules under `BIJOU_ROOT` |
 | `wui` | WUI `emitUiScene` → `wui.hashUiSceneValue` (SDL → `bijou-block/1` still via temporary oracle-adapter until Wesley UI parse lands) | WUI thin emitters and hashes |
 
-_Table 1. Distinct paths. Oracle uses Bijou’s lowerer; WUI uses `emitUiScene`. A gate that only printed Bijou digests twice would fail the path-id assertions._
+_Table 1. Distinct paths. Oracle uses Bijou’s lowerer; WUI uses `emitUiScene`._
+
+The gate requires a real WUI compile result with an emitted scene, refuses digests that do not rehash from that scene/artifact, and records `pathEvidence` (`oracleCompileCalls` / `wuiCompileCalls`) equal to the fixture count. A one-path copy of oracle digests under `wui` labels, or a wrap that reports oracle digests while `emitUiScene` diverges, fails closed. Receipt JSON names both path ids **and** that evidence.
 
 SDL → `bijou-block/1` still uses the temporary `oracle-adapter` (Surface-free Bijou compile-only load). Topology still names Wesley as the sole SDL parser; full Wesley parse replacement is deferred because no Wesley UI profile CLI is wired yet. Parser retirement remains out of scope for this issue.
 
@@ -81,6 +83,8 @@ Whitespace- or comment-only SDL edits change the SDL-byte pin and, per DX-044, m
 ## Mismatch policy
 
 On digest mismatch: keep the failure, review the drift, and do not regenerate T1 goldens or paste new hashes into the freeze to make the gate green. A reviewed freeze bump is a new T1 revision, not a fix-path edit inside this gate.
+
+Allowed repair surfaces when the gate fails: WUI thin emitters (`emit-scene.ts`), WUI hash helpers (`hash.ts`), the temporary oracle-adapter compile child, or a reviewed profile `declaredDigests` bump after confirming Bijou pin drift. Never rewrite `docs/oracle/dx-044-046-fixture-corpus.*` from the fix path.
 
 ## What this does not claim
 

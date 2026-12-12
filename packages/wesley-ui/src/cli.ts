@@ -69,6 +69,7 @@ export function runCli(argv: readonly string[], io: CliIo = defaultIo): number {
       message: parity.message,
       oraclePath: parity.oraclePath,
       wuiPath: parity.wuiPath,
+      pathEvidence: parity.pathEvidence,
       comparisons: parity.comparisons,
     };
     if (args.human) {

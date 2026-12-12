@@ -3,8 +3,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { runCli } from './cli.js';
+import { compileSdl, wuiDigestsMatchEmittedScene } from './compile.js';
+import { emitUiScene } from './emit-scene.js';
+import { hashUiSceneValue } from './hash.js';
+import { compileSdlViaOracle } from './oracle-adapter/index.js';
 import { compareParityDigests, verifyDualCompileParity } from './parity.js';
 import { loadCompileProfile } from './profile.js';
+import type { BijouBlockArtifact, UiSceneIr } from './types.js';
 
 function repoRoot(): string {
   let dir = dirname(fileURLToPath(import.meta.url));
@@ -38,6 +43,8 @@ describe('dual-compile parity gate (F2)', () => {
     expect(result.ok, result.message).toBe(true);
     expect(result.checked).toBeGreaterThan(0);
     expect(result.comparisons.length).toBe(result.checked);
+    expect(result.pathEvidence.oracleCompileCalls).toBe(result.checked);
+    expect(result.pathEvidence.wuiCompileCalls).toBe(result.checked);
     for (const row of result.comparisons) {
       expect(row.oracle.path).toBe('bijou-oracle');
       expect(row.wui.path).toBe('wui');
@@ -49,13 +56,13 @@ describe('dual-compile parity gate (F2)', () => {
     }
   });
 
-  it('names both oracle and WUI paths so Bijou-only wrapping cannot false-green', () => {
+  it('records distinct path evidence; path-id labels alone are not the wrap defense', () => {
     const result = verifyDualCompileParity(bijouRoot());
     expect(result.ok, result.message).toBe(true);
-    const paths = new Set(result.comparisons.flatMap((row) => [row.oracle.path, row.wui.path]));
-    expect(paths.has('bijou-oracle')).toBe(true);
-    expect(paths.has('wui')).toBe(true);
-    expect(paths.size).toBe(2);
+    expect(result.oraclePath).toBe('bijou-oracle');
+    expect(result.wuiPath).toBe('wui');
+    expect(result.pathEvidence.oracleCompileCalls).toBeGreaterThan(0);
+    expect(result.pathEvidence.wuiCompileCalls).toBe(result.pathEvidence.oracleCompileCalls);
     for (const row of result.comparisons) {
       expect(row.oracle.lowerer).not.toBe(row.wui.emitter);
       expect(row.wui.hasher).toBe('wui.hashUiSceneValue');
@@ -142,10 +149,89 @@ describe('dual-compile parity gate (F2)', () => {
       _schema?: { id?: string };
       oraclePath?: string;
       wuiPath?: string;
+      pathEvidence?: { oracleCompileCalls?: number; wuiCompileCalls?: number };
     };
     expect(payload.ok).toBe(true);
     expect(payload._schema?.id).toBe('wui.verify.parity');
     expect(payload.oraclePath).toBe('bijou-oracle');
     expect(payload.wuiPath).toBe('wui');
+    expect(payload.pathEvidence?.oracleCompileCalls).toBeGreaterThan(0);
+    expect(payload.pathEvidence?.wuiCompileCalls).toBe(payload.pathEvidence?.oracleCompileCalls);
+  });
+
+  it('refuses one-path WUI results that skip compileSdl / omit an emitted scene', () => {
+    const root = bijouRoot();
+    const result = verifyDualCompileParity(root, {
+      compileWui: (input) => {
+        const oracle = compileSdlViaOracle(input.sdl, input.sourceName, input.bijouRoot);
+        if (!oracle.ok) {
+          return oracle;
+        }
+        return {
+          ok: true as const,
+          sourceHash: oracle.digests.sourceHash,
+          artifactHash: oracle.digests.artifactHash,
+          sceneHash: oracle.digests.sceneHash,
+          artifact: oracle.artifact,
+          sdlSha256: '0000000000000000000000000000000000000000000000000000000000000000',
+          sourceName: input.sourceName,
+          // deliberate: no scene — one-path wrap
+        } as ReturnType<typeof compileSdl>;
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.message).toMatch(/no emitted scene|wrap\/copy refused/i);
+  });
+
+  it('refuses WUI digests copied from oracle when emitUiScene diverges', () => {
+    const root = bijouRoot();
+    const diverge = (artifact: BijouBlockArtifact): UiSceneIr => {
+      const scene = emitUiScene(artifact);
+      return { ...scene, id: `${scene.id}.wrap-mutant` };
+    };
+    const result = verifyDualCompileParity(root, {
+      wuiCompileDeps: { emitScene: diverge },
+      compileWui: (input, deps) => {
+        const real = compileSdl(input, deps);
+        if (!real.ok) {
+          return real;
+        }
+        const oracle = compileSdlViaOracle(input.sdl, input.sourceName, input.bijouRoot);
+        if (!oracle.ok) {
+          return oracle;
+        }
+        // wrap-oracle-digests-with-wui-labels: keep diverging scene, steal oracle digests
+        return {
+          ...real,
+          sourceHash: oracle.digests.sourceHash,
+          artifactHash: oracle.digests.artifactHash,
+          sceneHash: oracle.digests.sceneHash,
+        };
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.message).toMatch(/wrap\/copy refused|not hashes of the emitted/i);
+  });
+
+  it('compileSdl digests always rehash from the emitted scene', () => {
+    const root = bijouRoot();
+    const profile = loadCompileProfile();
+    const declared = profile.declaredDigests[0];
+    expect(declared).toBeDefined();
+    if (declared === undefined) {
+      return;
+    }
+    const sdl = readFileSync(join(root, declared.path), 'utf8');
+    const result = compileSdl({
+      sdl,
+      sourceName: declared.sourceName,
+      bijouRoot: root,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(wuiDigestsMatchEmittedScene(result)).toBe(true);
+    expect(result.sceneHash).toBe(hashUiSceneValue(result.scene));
   });
 });

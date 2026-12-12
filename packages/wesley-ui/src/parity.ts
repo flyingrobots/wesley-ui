@@ -5,11 +5,15 @@
  * to the WUI path (emitUiScene + wui.hashUiSceneValue) on the T1 frozen corpus.
  * Comparator alphabet and field list come from R1 inventory; input pin from T1.
  * Mismatch fails closed; this module never regenerates fixtures or goldens.
+ *
+ * Path-id labels alone do not prove distinct execution. The gate requires a real
+ * WUI compile result whose digests rehash from the emitted scene/artifact, and
+ * records call evidence so one-path/wrap mutants cannot false-green.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { compileSdl } from './compile.js';
-import { sha256FileBytesHex } from './hash.js';
+import { compileSdl, wuiDigestsMatchEmittedScene, type CompileSdlDeps } from './compile.js';
+import { hashUiSceneValue, sha256FileBytesHex } from './hash.js';
 import { compileSdlViaOracle } from './oracle-adapter/index.js';
 import { findRepoRoot } from './paths.js';
 import { loadCompileProfile } from './profile.js';
@@ -32,6 +36,11 @@ export interface ParityComparison {
   readonly wui: ParityPathDigests;
 }
 
+export interface ParityPathEvidence {
+  readonly oracleCompileCalls: number;
+  readonly wuiCompileCalls: number;
+}
+
 export interface ParityResult {
   readonly ok: boolean;
   readonly checked: number;
@@ -39,10 +48,15 @@ export interface ParityResult {
   readonly comparisons: readonly ParityComparison[];
   readonly oraclePath: 'bijou-oracle';
   readonly wuiPath: 'wui';
+  readonly pathEvidence: ParityPathEvidence;
 }
 
 export interface ParityOptions {
   readonly sdlOverrides?: Readonly<Record<string, string>>;
+  readonly compileOracle?: typeof compileSdlViaOracle;
+  readonly compileWui?: typeof compileSdl;
+  readonly wuiCompileDeps?: CompileSdlDeps;
+  readonly hashValue?: (value: unknown) => string;
 }
 
 export function compareParityDigests(input: {
@@ -110,12 +124,20 @@ export function verifyDualCompileParity(
   }
   const corpus = parseCorpus(JSON.parse(readFileSync(corpusPath, 'utf8')));
   const profile = loadCompileProfile(repoRoot);
+  const compileOracle = options.compileOracle ?? compileSdlViaOracle;
+  const compileWui = options.compileWui ?? compileSdl;
+  const hashValue = options.hashValue ?? hashUiSceneValue;
   const comparisons: ParityComparison[] = [];
   let checked = 0;
+  let oracleCompileCalls = 0;
+  let wuiCompileCalls = 0;
   for (const fixture of corpus.fixtures) {
     const declared = profile.declaredDigests.find((row) => row.path === fixture.path);
     if (declared === undefined) {
-      return failAt(checked, comparisons, `profile has no declared digest for ${fixture.path}`);
+      return failAt(checked, comparisons, `profile has no declared digest for ${fixture.path}`, {
+        oracleCompileCalls,
+        wuiCompileCalls,
+      });
     }
     const override = options.sdlOverrides?.[fixture.path];
     const sdlPath = join(bijouRoot, fixture.path);
@@ -126,7 +148,10 @@ export function verifyDualCompileParity(
       sdlBytes = new TextEncoder().encode(override);
     } else {
       if (!existsSync(sdlPath)) {
-        return failAt(checked, comparisons, `missing fixture file: ${sdlPath}`);
+        return failAt(checked, comparisons, `missing fixture file: ${sdlPath}`, {
+          oracleCompileCalls,
+          wuiCompileCalls,
+        });
       }
       sdlBytes = new Uint8Array(readFileSync(sdlPath));
       sdl = new TextDecoder('utf8').decode(sdlBytes);
@@ -136,24 +161,49 @@ export function verifyDualCompileParity(
           checked,
           comparisons,
           `SDL-byte digest mismatch for ${fixture.path}: got ${sdlSha256}`,
+          { oracleCompileCalls, wuiCompileCalls },
         );
       }
       if (sdlSha256 !== declared.sdlSha256) {
-        return failAt(checked, comparisons, `declared sdlSha256 mismatch for ${fixture.path}`);
+        return failAt(checked, comparisons, `declared sdlSha256 mismatch for ${fixture.path}`, {
+          oracleCompileCalls,
+          wuiCompileCalls,
+        });
       }
     }
     const sdlSha256 = sha256FileBytesHex(sdlBytes);
-    const oracle = compileSdlViaOracle(sdl, declared.sourceName, bijouRoot);
+    oracleCompileCalls += 1;
+    const oracle = compileOracle(sdl, declared.sourceName, bijouRoot);
     if (!oracle.ok) {
-      return failAt(checked, comparisons, oracle.message);
+      return failAt(checked, comparisons, oracle.message, { oracleCompileCalls, wuiCompileCalls });
     }
-    const wui = compileSdl({
-      sdl,
-      sourceName: declared.sourceName,
-      bijouRoot,
-    });
+    wuiCompileCalls += 1;
+    const wui = compileWui(
+      {
+        sdl,
+        sourceName: declared.sourceName,
+        bijouRoot,
+      },
+      options.wuiCompileDeps,
+    );
     if (!wui.ok) {
-      return failAt(checked, comparisons, wui.message);
+      return failAt(checked, comparisons, wui.message, { oracleCompileCalls, wuiCompileCalls });
+    }
+    if (!('scene' in wui) || wui.scene === undefined) {
+      return failAt(
+        checked,
+        comparisons,
+        `WUI path returned no emitted scene for ${fixture.path}`,
+        { oracleCompileCalls, wuiCompileCalls },
+      );
+    }
+    if (!wuiDigestsMatchEmittedScene(wui, hashValue)) {
+      return failAt(
+        checked,
+        comparisons,
+        `WUI digests are not hashes of the emitted scene/artifact for ${fixture.path} (wrap/copy refused)`,
+        { oracleCompileCalls, wuiCompileCalls },
+      );
     }
     const wuiDigests: ParityPathDigests = {
       path: 'wui',
@@ -171,7 +221,7 @@ export function verifyDualCompileParity(
       declared,
     });
     if (!compared.ok) {
-      return failAt(checked, comparisons, compared.message);
+      return failAt(checked, comparisons, compared.message, { oracleCompileCalls, wuiCompileCalls });
     }
     comparisons.push({
       path: fixture.path,
@@ -181,6 +231,14 @@ export function verifyDualCompileParity(
     });
     checked += 1;
   }
+  if (oracleCompileCalls !== checked || wuiCompileCalls !== checked) {
+    return failAt(
+      checked,
+      comparisons,
+      `path evidence mismatch: oracleCompileCalls=${String(oracleCompileCalls)} wuiCompileCalls=${String(wuiCompileCalls)} checked=${String(checked)}`,
+      { oracleCompileCalls, wuiCompileCalls },
+    );
+  }
   return {
     ok: true,
     checked,
@@ -188,6 +246,7 @@ export function verifyDualCompileParity(
     comparisons,
     oraclePath: 'bijou-oracle',
     wuiPath: 'wui',
+    pathEvidence: { oracleCompileCalls, wuiCompileCalls },
   };
 }
 
@@ -199,6 +258,7 @@ function emptyFail(message: string): ParityResult {
     comparisons: [],
     oraclePath: 'bijou-oracle',
     wuiPath: 'wui',
+    pathEvidence: { oracleCompileCalls: 0, wuiCompileCalls: 0 },
   };
 }
 
@@ -206,6 +266,7 @@ function failAt(
   checked: number,
   comparisons: readonly ParityComparison[],
   message: string,
+  pathEvidence: ParityPathEvidence,
 ): ParityResult {
   return {
     ok: false,
@@ -214,6 +275,7 @@ function failAt(
     comparisons,
     oraclePath: 'bijou-oracle',
     wuiPath: 'wui',
+    pathEvidence,
   };
 }
 
