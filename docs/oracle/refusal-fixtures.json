@@ -66,11 +66,27 @@
       "driver": "bloom-preflight"
     },
     {
+      "id": "malformed-requires-not-string-array",
+      "matrixCase": "Unsupported / unknown required capability",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["invalid-target-profile"],
+      "driver": "bloom-preflight",
+      "notes": "A present requires that is not an array of strings refuses instead of being skipped"
+    },
+    {
       "id": "unsupported-settings-output-mode",
       "matrixCase": "Unsupported settings combination (required constraint vs target)",
       "expectedOutcome": "Refuse",
       "expectedCodes": ["unsupported-settings"],
       "driver": "bloom-preflight"
+    },
+    {
+      "id": "unsupported-settings-target",
+      "matrixCase": "Unsupported settings combination (required constraint vs target)",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["unsupported-settings"],
+      "driver": "bloom-preflight",
+      "notes": "settings.target with no Bloom capability table fails closed"
     },
     {
       "id": "expansion-budget-documented",
@@ -88,6 +104,14 @@
       "driver": "expansion-budget"
     },
     {
+      "id": "expansion-budget-malformed-limit",
+      "matrixCase": "Expansion budget exhausted",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["unsupported-settings"],
+      "driver": "expansion-budget",
+      "notes": "A present limit that is not a finite, nonnegative number refuses instead of disabling the budget"
+    },
+    {
       "id": "static-action-preservation",
       "matrixCase": "Static-action / noninteractive action handling",
       "expectedOutcome": "Admit with residual",
@@ -96,11 +120,35 @@
       "residual": "Interactive keybinding/focus chrome may be omitted; action declarations must not disappear"
     },
     {
+      "id": "static-action-dropped-in-bloom",
+      "matrixCase": "Static-action / noninteractive action handling",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["origin-coverage-failure"],
+      "driver": "static-action",
+      "notes": "Bloom evidence that drops an authored action declaration refuses"
+    },
+    {
       "id": "origin-coverage-drop",
       "matrixCase": "Origin coverage failure (Bloom nodes that cannot map to authored identities; required facts dropped)",
       "expectedOutcome": "Refuse",
       "expectedCodes": ["origin-coverage-failure"],
       "driver": "bloom-preflight"
+    },
+    {
+      "id": "origin-coverage-orphan-bloom-node",
+      "matrixCase": "Origin coverage failure (Bloom nodes that cannot map to authored identities; required facts dropped)",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["origin-coverage-failure"],
+      "driver": "bloom-preflight",
+      "notes": "A bloomed node with no authored origin refuses"
+    },
+    {
+      "id": "origin-coverage-derived-node",
+      "matrixCase": "Origin coverage failure (Bloom nodes that cannot map to authored identities; required facts dropped)",
+      "expectedOutcome": "Admit",
+      "expectedCodes": [],
+      "driver": "bloom-preflight",
+      "notes": "A derived node whose origin is an authored identity is admitted"
     },
     {
       "id": "presentation-theme-digest",
@@ -130,6 +178,14 @@
       "expectedOutcome": "Refuse",
       "expectedCodes": ["unsupported-node-kind"],
       "driver": "bloom-preflight"
+    },
+    {
+      "id": "unsupported-node-kind-no-terminal-profile",
+      "matrixCase": "Node kind the terminal cannot draw",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["unsupported-node-kind"],
+      "driver": "bloom-preflight",
+      "notes": "settings.target selects the capability check; a missing terminal profile is not permission to skip it"
     },
     {
       "id": "silent-degrade-guard",
