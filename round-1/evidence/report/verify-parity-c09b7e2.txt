@@ -1,0 +1,7 @@
+
+> verify:parity
+> node --import tsx packages/wesley-ui/src/cli.ts --verify-parity
+
+{"_schema":{"id":"wui.verify.parity","version":"1.0.0"},"ok":true,"checked":1,"message":"parity verified 1 live fixture(s) (bijou-oracle vs wui)","oraclePath":"bijou-oracle","wuiPath":"wui","comparisons":[{"path":"examples/docs/fixtures/graphql/navigation-list.graphql","sdlSha256":"7075ba7a417e810464333009afddd8213d12e3ff5a75879c222b3f860de58795","oracle":{"path":"bijou-oracle","lowerer":"lowerBijouBlockToUiScene","hasher":"bijou.hashUiSceneValue","sourceHash":"sha256:c918f4c371a43536cefa1de1993c22713d27a321e3da96b5658fd036cead89d7","artifactHash":"sha256:c65a8a04e70f768881eee2faee3995cd4ccda46aebb5c3f87da1fcb435744296","sceneHash":"sha256:5c62f424bcd6ab52e22f3fdd3299e9a3c12acdc8fba1d119c07565135334c709"},"wui":{"path":"wui","emitter":"emitUiScene","hasher":"wui.hashUiSceneValue","sourceHash":"sha256:c918f4c371a43536cefa1de1993c22713d27a321e3da96b5658fd036cead89d7","artifactHash":"sha256:c65a8a04e70f768881eee2faee3995cd4ccda46aebb5c3f87da1fcb435744296","sceneHash":"sha256:5c62f424bcd6ab52e22f3fdd3299e9a3c12acdc8fba1d119c07565135334c709"}}]}
+parity_exit:0
+c09b7e2aceae9d5c57fb413353bbc27c9dc859ec
