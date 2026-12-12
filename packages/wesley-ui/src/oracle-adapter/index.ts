@@ -24,6 +24,14 @@ export function compileSdlViaOracle(
   const childJs = fileURLToPath(new URL('./compile-child.js', import.meta.url));
   const child = existsSync(childTs) ? childTs : childJs;
   const registerLoader = fileURLToPath(new URL('./register-no-surface.mjs', import.meta.url));
+  if (!existsSync(registerLoader)) {
+    return {
+      ok: false,
+      code: 'oracle-adapter-failed',
+      message: `oracle-adapter register loader missing: ${registerLoader}`,
+    };
+  }
+  // tsx stays on so the Surface-free shim can load Bijou pin `.ts` sources.
   const result = spawnSync(
     process.execPath,
     ['--import', 'tsx', '--import', registerLoader, child],

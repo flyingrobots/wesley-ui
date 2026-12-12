@@ -7,8 +7,13 @@ import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { existsSync } from 'node:fs';
+
 const here = dirname(fileURLToPath(import.meta.url));
-const shimUrl = pathToFileURL(join(here, 'surface-free-ui-scene-ir.ts')).href;
+const shimJs = join(here, 'surface-free-ui-scene-ir.js');
+const shimTs = join(here, 'surface-free-ui-scene-ir.ts');
+const shimPath = existsSync(shimJs) ? shimJs : shimTs;
+const shimUrl = pathToFileURL(shimPath).href;
 
 const FORBIDDEN_PATH_PARTS = [
   '/ports/surface',
