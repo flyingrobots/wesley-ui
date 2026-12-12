@@ -1,0 +1,143 @@
+{
+  "schema": "wui.refusal.fixtures/1",
+  "matrix": "docs/residuals-refusal-matrix.md",
+  "suite": "packages/wesley-ui/src/refusal-parity.test.ts",
+  "index": "docs/oracle/refusal-fixture-index.md",
+  "bijouColumn": "Refuse | Admit with residual | Admit | Deferred",
+  "expansionBudgetRefusalCode": "expansion-budget-exhausted",
+  "fixtures": [
+    {
+      "id": "malformed-sdl-missing-bijouI18n",
+      "matrixCase": "Malformed declarations (unparseable SDL, missing required directive args, duplicate @bijou* of the same name where the compiler forbids it)",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["invalid-sdl"],
+      "driver": "sdl-compile"
+    },
+    {
+      "id": "malformed-ir-unsupported-version",
+      "matrixCase": "Malformed Scene IR (unsupported irVersion, missing root, invalid node state)",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["unsupported-ir-version"],
+      "driver": "scene-validation"
+    },
+    {
+      "id": "malformed-ir-root-missing",
+      "matrixCase": "Malformed Scene IR (unsupported irVersion, missing root, invalid node state)",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["root-node-missing"],
+      "driver": "scene-validation"
+    },
+    {
+      "id": "malformed-ir-invalid-node-state",
+      "matrixCase": "Malformed Scene IR (unsupported irVersion, missing root, invalid node state)",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["invalid-node-state"],
+      "driver": "scene-validation"
+    },
+    {
+      "id": "duplicate-identities",
+      "matrixCase": "Duplicate identities (node, action, binding)",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["duplicate-node-id", "duplicate-action-id", "duplicate-binding-id"],
+      "driver": "scene-validation"
+    },
+    {
+      "id": "dangling-references",
+      "matrixCase": "Dangling references (child, parent, action target, binding target, token node, i18n node/action, source-map node)",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": [
+        "child-node-missing",
+        "parent-node-missing",
+        "node-action-missing",
+        "action-target-missing",
+        "binding-target-missing",
+        "token-node-missing",
+        "i18n-node-missing",
+        "i18n-action-missing",
+        "source-map-node-missing"
+      ],
+      "driver": "scene-validation"
+    },
+    {
+      "id": "unsupported-requires-markdown",
+      "matrixCase": "Unsupported / unknown required capability",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["unsupported-requirement"],
+      "driver": "bloom-preflight"
+    },
+    {
+      "id": "unsupported-settings-output-mode",
+      "matrixCase": "Unsupported settings combination (required constraint vs target)",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["unsupported-settings"],
+      "driver": "bloom-preflight"
+    },
+    {
+      "id": "expansion-budget-documented",
+      "matrixCase": "Expansion budget exhausted",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["expansion-budget-exhausted"],
+      "driver": "expansion-budget",
+      "notes": "Code documented; absent policy.expansionBudget admits without inventing a silent default limit"
+    },
+    {
+      "id": "expansion-budget-exhausted-explicit",
+      "matrixCase": "Expansion budget exhausted",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["expansion-budget-exhausted"],
+      "driver": "expansion-budget"
+    },
+    {
+      "id": "static-action-preservation",
+      "matrixCase": "Static-action / noninteractive action handling",
+      "expectedOutcome": "Admit with residual",
+      "expectedCodes": [],
+      "driver": "static-action",
+      "residual": "Interactive keybinding/focus chrome may be omitted; action declarations must not disappear"
+    },
+    {
+      "id": "origin-coverage-drop",
+      "matrixCase": "Origin coverage failure (Bloom nodes that cannot map to authored identities; required facts dropped)",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["origin-coverage-failure"],
+      "driver": "bloom-preflight"
+    },
+    {
+      "id": "presentation-theme-digest",
+      "matrixCase": "Presentation-only settings (theme, compact/thick chrome, motion preference)",
+      "expectedOutcome": "Admit",
+      "expectedCodes": [],
+      "driver": "digest"
+    },
+    {
+      "id": "optional-token-missing",
+      "matrixCase": "Optional token color missing in browser-style maps",
+      "expectedOutcome": "Admit with residual",
+      "expectedCodes": [],
+      "driver": "optional-token",
+      "residual": "Unresolved optional color"
+    },
+    {
+      "id": "required-token-unsupported",
+      "matrixCase": "Optional token color missing in browser-style maps",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["unsupported-requirement"],
+      "driver": "optional-token"
+    },
+    {
+      "id": "unsupported-node-kind-markdown",
+      "matrixCase": "Node kind the terminal cannot draw",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["unsupported-node-kind"],
+      "driver": "bloom-preflight"
+    },
+    {
+      "id": "silent-degrade-guard",
+      "matrixCase": "Origin coverage failure (Bloom nodes that cannot map to authored identities; required facts dropped)",
+      "expectedOutcome": "Refuse",
+      "expectedCodes": ["origin-coverage-failure"],
+      "driver": "bloom-preflight",
+      "notes": "Successful degrade without refusal fails the suite"
+    }
+  ]
+}
