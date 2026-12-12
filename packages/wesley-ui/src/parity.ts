@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compileSdl, wuiDigestsMatchEmittedScene, type CompileSdlDeps } from './compile.js';
 import { emitUiScene } from './emit-scene.js';
-import { hashUiSceneValue, sha256FileBytesHex } from './hash.js';
+import { hashUiSceneValue, sha256FileBytesHex, stableJsonStringify } from './hash.js';
 import { compileSdlViaOracle } from './oracle-adapter/index.js';
 import { findRepoRoot } from './paths.js';
 import { loadCompileProfile } from './profile.js';
@@ -178,11 +178,13 @@ export function verifyDualCompileParity(
       return failAt(checked, comparisons, oracle.message, evidence());
     }
     const emitBefore = emitSceneCalls;
+    let lastEmitted: UiSceneIr | undefined;
     const baseEmit: (artifact: BijouBlockArtifact) => UiSceneIr =
       options.wuiCompileDeps?.emitScene ?? emitUiScene;
     const trackedEmit = (artifact: BijouBlockArtifact): UiSceneIr => {
       emitSceneCalls += 1;
-      return baseEmit(artifact);
+      lastEmitted = baseEmit(artifact);
+      return lastEmitted;
     };
     wuiCompileCalls += 1;
     const wui = compileWui(
@@ -207,11 +209,19 @@ export function verifyDualCompileParity(
         evidence(),
       );
     }
-    if (emitSceneCalls !== emitBefore + 1) {
+    if (emitSceneCalls !== emitBefore + 1 || lastEmitted === undefined) {
       return failAt(
         checked,
         comparisons,
         `WUI path skipped emitUiScene for ${fixture.path} (Bijou-lowerer wrap refused)`,
+        evidence(),
+      );
+    }
+    if (!scenesBoundToEmitResult(wui.scene, lastEmitted)) {
+      return failAt(
+        checked,
+        comparisons,
+        `compared WUI scene is not the tracked emitScene result for ${fixture.path} (call-and-discard wrap refused)`,
         evidence(),
       );
     }
@@ -299,6 +309,21 @@ function failAt(
     wuiPath: 'wui',
     pathEvidence,
   };
+}
+
+/** Compared scene must be the tracked emitScene return (same object or stable-JSON equal). */
+export function scenesBoundToEmitResult(returned: UiSceneIr, emitted: UiSceneIr): boolean {
+  if (returned === emitted) {
+    return true;
+  }
+  try {
+    return (
+      stableJsonStringify(returned, 'ui-scene-ir/1')
+      === stableJsonStringify(emitted, 'ui-scene-ir/1')
+    );
+  } catch {
+    return false;
+  }
 }
 
 function parseCorpus(raw: unknown): { fixtures: readonly { path: string; sha256: string }[] } {

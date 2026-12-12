@@ -229,15 +229,9 @@ describe('dual-compile parity gate (F2)', () => {
         if (!oracle.ok) {
           return oracle;
         }
-        // Rehash a non-emit scene (here: empty-ish stand-in) without invoking deps.emitScene.
-        const scene = {
-          irVersion: 'ui-scene-ir/1' as const,
-          id: 'wrap.bijou.lowerer',
-          rootNodeId: oracle.artifact.rootNodeId,
-          nodes: [],
-          actions: [],
-          bindings: [],
-        };
+        // Matching-hash stand-in that is not emitUiScene output (ids/hashes can still look corpus-like).
+        const scene = emitUiScene(oracle.artifact);
+        const forged = { ...scene, id: scene.id }; // new object; we will not call deps.emitScene
         const sourceBody: Record<string, unknown> = { ...oracle.artifact };
         delete sourceBody['sourceHash'];
         const sourceHash = hashUiSceneValue(sourceBody);
@@ -245,10 +239,10 @@ describe('dual-compile parity gate (F2)', () => {
         return {
           ok: true as const,
           artifact,
-          scene: scene as ReturnType<typeof emitUiScene>,
+          scene: forged,
           sourceHash,
           artifactHash: hashUiSceneValue(artifact),
-          sceneHash: hashUiSceneValue(scene),
+          sceneHash: hashUiSceneValue(forged),
           sdlSha256: '0000000000000000000000000000000000000000000000000000000000000000',
           sourceName: input.sourceName,
         };
@@ -257,6 +251,82 @@ describe('dual-compile parity gate (F2)', () => {
     expect(result.ok).toBe(false);
     expect(result.message).toMatch(/skipped emitUiScene|Bijou-lowerer wrap refused/i);
     expect(result.pathEvidence.emitSceneCalls).toBe(0);
+  });
+
+  it('refuses call-and-discard: emitScene runs but compared scene is not its result', () => {
+    const root = bijouRoot();
+    const result = verifyDualCompileParity(root, {
+      compileWui: (input, deps) => {
+        const oracle = compileSdlViaOracle(input.sdl, input.sourceName, input.bijouRoot);
+        if (!oracle.ok) {
+          return oracle;
+        }
+        const emit = deps?.emitScene ?? emitUiScene;
+        const sourceBody: Record<string, unknown> = { ...oracle.artifact };
+        delete sourceBody['sourceHash'];
+        const sourceHash = hashUiSceneValue(sourceBody);
+        const artifact = { ...oracle.artifact, sourceHash };
+        void emit(artifact); // satisfy emitSceneCalls
+        // Discard emit result; return a different scene object (Bijou-lowerer / forged).
+        const discarded = {
+          irVersion: 'ui-scene-ir/1' as const,
+          id: artifact.rootNodeId.replace(/\.root$/, '') || 'dogfood.navigation',
+          rootNodeId: artifact.rootNodeId,
+          nodes: [{ id: artifact.rootNodeId, kind: 'group' as const }],
+          actions: [],
+          bindings: [],
+        };
+        return {
+          ok: true as const,
+          artifact,
+          scene: discarded as ReturnType<typeof emitUiScene>,
+          sourceHash,
+          artifactHash: hashUiSceneValue(artifact),
+          sceneHash: hashUiSceneValue(discarded),
+          sdlSha256: '0000000000000000000000000000000000000000000000000000000000000000',
+          sourceName: input.sourceName,
+        };
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.message).toMatch(/not the tracked emitScene result|call-and-discard/i);
+  });
+
+  it('refuses call-and-discard when emit diverges but returned scene keeps corpus digests', () => {
+    const root = bijouRoot();
+    const result = verifyDualCompileParity(root, {
+      wuiCompileDeps: {
+        emitScene: (artifact) => {
+          const scene = emitUiScene(artifact);
+          return { ...scene, id: `${scene.id}.broken-emit` };
+        },
+      },
+      compileWui: (input, deps) => {
+        const oracle = compileSdlViaOracle(input.sdl, input.sourceName, input.bijouRoot);
+        if (!oracle.ok) {
+          return oracle;
+        }
+        const emit = deps?.emitScene ?? emitUiScene;
+        const sourceBody: Record<string, unknown> = { ...oracle.artifact };
+        delete sourceBody['sourceHash'];
+        const sourceHash = hashUiSceneValue(sourceBody);
+        const artifact = { ...oracle.artifact, sourceHash };
+        void emit(artifact); // broken emit — discard
+        const kept = emitUiScene(artifact); // corpus-matching scene, not the tracked emit result
+        return {
+          ok: true as const,
+          artifact,
+          scene: kept,
+          sourceHash,
+          artifactHash: hashUiSceneValue(artifact),
+          sceneHash: hashUiSceneValue(kept),
+          sdlSha256: '0000000000000000000000000000000000000000000000000000000000000000',
+          sourceName: input.sourceName,
+        };
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.message).toMatch(/not the tracked emitScene result|call-and-discard/i);
   });
 
   it('compileSdl digests always rehash from the emitted scene', () => {
