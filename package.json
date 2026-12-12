@@ -1,0 +1,24 @@
+{
+  "name": "@flyingrobots/wesley-ui-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/wesley-ui"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b --pretty false",
+    "test": "vitest run",
+    "wui-compile": "node --import tsx packages/wesley-ui/src/cli.ts",
+    "verify:corpus": "node --import tsx packages/wesley-ui/src/cli.ts --verify-corpus"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

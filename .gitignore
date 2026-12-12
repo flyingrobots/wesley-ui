@@ -57,6 +57,7 @@ rustc-ice-*.txt
 # ---------------------------------------------------------------------------
 node_modules/
 dist/
+.oracle/
 .pnpm-store/
 .npm/
 .eslintcache
