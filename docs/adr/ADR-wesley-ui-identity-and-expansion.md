@@ -5,7 +5,7 @@ type: decision
 status: accepted
 date: 2026-12-10
 scope: architecture-only
-ratification: owner-adoption-pending
+ratification: adopted
 related:
   - RFC-wesley-ui-scene-hexagon.md
   - ADR-wesley-ui-compiler-boundary.md
@@ -15,7 +15,7 @@ related:
 
 # ADR: Atomicity is relative; lowering preserves authored identity
 
-**Disposition: Accept contextual recursive expansion (the Bloomin' Onion) and reject mutation of the canonical Scene IR during lowering.** The accepted-status record is prepared for owner adoption and does not assert that it has been committed or ratified in any repository. Vocabulary: see [`GLOSSARY.md`](../../GLOSSARY.md).
+**Disposition: Accept contextual recursive expansion (the Bloomin' Onion) and reject mutation of the canonical Scene IR during lowering.** Owner adoption recorded for flyingrobots/wesley-ui#1. Vocabulary: see [`GLOSSARY.md`](../../GLOSSARY.md).
 
 ## Context
 
