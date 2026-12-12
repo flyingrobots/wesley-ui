@@ -1,0 +1,13 @@
+
+> test
+> vitest run
+
+
+ RUN  v4.1.12 ~/git/wesley-ui-12
+
+
+ Test Files  11 passed (11)
+      Tests  36 passed (36)
+   Start at  23:16:00
+   Duration  537ms (transform 205ms, setup 0ms, import 353ms, tests 929ms, environment 1ms)
+

@@ -1,0 +1,13 @@
+
+> test
+> vitest run packages/wesley-ui/src/refusal-parity.test.ts
+
+
+ RUN  v4.1.12 ~/git/wesley-ui-12
+
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  23:15:57
+   Duration  206ms (transform 27ms, setup 0ms, import 38ms, tests 85ms, environment 0ms)
+
