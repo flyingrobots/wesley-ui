@@ -19,17 +19,17 @@ UI is a garden: a Bud declares what it is, not what it looks like when it blooms
 
 ## Project status
 
-This repository currently holds architecture drafts only. No compiler package, Garden service, migration, or release is claimed here. The working design is the editors-edition RFC (0.2.1) and four companion ADRs under [`docs/adr/`](docs/adr/).
+This repository holds the adopted architecture baseline (RFC 0.2.1 and four companion ADRs). No compiler package, Garden service, migration, or release is claimed here yet. Design records live under [`docs/adr/`](docs/adr/).
 
-| Document | Ruling |
-| --- | --- |
-| [RFC: WUI Bloomin' Onion](docs/adr/RFC-wesley-ui-scene-hexagon.md) | Shared compile edge, hexagon adapters, Bud/Bloom/Garden, settings and evidence |
-| [ADR: Compiler boundary](docs/adr/ADR-wesley-ui-compiler-boundary.md) | WUI owns compile; products own meaning and Bloom |
-| [ADR: Identity and expansion](docs/adr/ADR-wesley-ui-identity-and-expansion.md) | Authored identity is stable; lowering does not mutate Scene IR |
-| [ADR: Evidence and conformance](docs/adr/ADR-wesley-ui-evidence-and-conformance.md) | Scoped receipts; fixture-gated migration |
-| [ADR: Portable Bud Garden](docs/adr/ADR-wesley-ui-bud-garden.md) | Offline, pinned semantic contracts; not a live registry in the compiler |
+| Document | Ruling | Ratification |
+| --- | --- | --- |
+| [RFC: WUI Bloomin' Onion](docs/adr/RFC-wesley-ui-scene-hexagon.md) | Shared compile edge, hexagon adapters, Bud/Bloom/Garden, settings and evidence | adopted |
+| [ADR: Compiler boundary](docs/adr/ADR-wesley-ui-compiler-boundary.md) | WUI owns compile; products own meaning and Bloom | adopted |
+| [ADR: Identity and expansion](docs/adr/ADR-wesley-ui-identity-and-expansion.md) | Authored identity is stable; lowering does not mutate Scene IR | adopted |
+| [ADR: Evidence and conformance](docs/adr/ADR-wesley-ui-evidence-and-conformance.md) | Scoped receipts; fixture-gated migration | adopted |
+| [ADR: Portable Bud Garden](docs/adr/ADR-wesley-ui-bud-garden.md) | Offline, pinned semantic contracts; not a live registry in the compiler | adopted |
 
-Ratification and owner adoption are still pending. Existing Bijou `ui-scene-ir/1` and `bijou-block/1` proofs remain the first compatibility oracle.
+Owner adoption recorded for flyingrobots/wesley-ui#1. Existing Bijou `ui-scene-ir/1` and `bijou-block/1` proofs remain the first compatibility oracle.
 
 Field-level digest inventory for dual-compile parity (Q3): [`docs/inventory/ui-scene-ir-1-and-bijou-block-1.md`](docs/inventory/ui-scene-ir-1-and-bijou-block-1.md) (flyingrobots/wesley-ui#7).
 
